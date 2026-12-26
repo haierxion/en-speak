@@ -193,14 +193,6 @@ button{font-family:inherit}
   cursor:pointer;transition:background .15s,color .15s,border-color .15s;box-shadow:var(--shadow-sm);
 }
 .ghost-btn:hover{background:var(--hover);color:var(--text);border-color:var(--red)}
-.speed-ctl{
-  display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:10px;
-  background:var(--panel);border:1px solid var(--border);color:var(--text-2);box-shadow:var(--shadow-sm);
-}
-.speed-ctl svg{flex:none}
-.speed-ctl input[type=range]{width:84px;height:4px;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
-.speed-ctl #speedVal,.speed-ctl #gapVal{font-size:12px;font-weight:700;color:var(--accent-text);min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
-
 /* ---------- 纯语音模式 ---------- */
 #voiceScreen{display:none;flex:1;min-height:0;flex-direction:row;align-items:stretch;gap:16px;padding:6px 22px 16px}
 body.voiconly #voiceScreen{display:flex}
@@ -611,16 +603,6 @@ textarea.input{resize:vertical;min-height:66px;line-height:1.5;font-family:inher
         </div>
       </div>
       <div class="h-right">
-        <div class="speed-ctl" title="朗读语速：拖动即时生效（对之后合成的语音生效）">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-          <input type="range" id="speedRange" min="-20" max="30" step="5" aria-label="朗读语速">
-          <span id="speedVal">+15%</span>
-        </div>
-        <div class="speed-ctl" title="句间停顿：两个句子之间的停顿时长，拖动即时生效">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
-          <input type="range" id="gapRange" min="0.05" max="0.5" step="0.01" aria-label="句间停顿">
-          <span id="gapVal">0.16s</span>
-        </div>
         <button class="ghost-btn" id="clearBtn" title="清空本局对话">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           清空对话
@@ -994,9 +976,6 @@ const EN = {
   'AI 回答语言：老师回复、朗读音色和情景名用它的语言': 'AI reply language: the tutor replies, voice and scenario names use it',
   '练习语言：切换后识别、朗读、对话都会用该语言': 'Practice language: recognition, voice and conversation all switch to it',
   '练习语言': 'Practice language',
-  '朗读语速：拖动即时生效（对之后合成的语音生效）': 'Speech rate: applies immediately to the next synthesized audio',
-  '朗读语速': 'Speech rate',
-  '句间停顿：两个句子之间的停顿时长，拖动即时生效': 'Pause between sentences: drag to apply immediately',
   '清空本局对话': 'Clear this conversation',
   '输入英文句子，按 Enter 发送…': 'Type a sentence and press Enter…',
   '发送': 'Send',
@@ -1139,7 +1118,6 @@ let PROVIDERS = [];
 let draft = null;                   // 设置弹窗里的临时草稿，点「保存」才写回 CFG
 let selProvider = 'deepseek';
 let ollamaCheckSeq = 0, pulling = false;
-let speedSaveTimer = null, gapSaveTimer = null;
 let currentScenario = '0';
 let state = 'idle';                 // idle | recording | transcribing | thinking | speaking
 let modelInfo = { state: 'loading', size: '', device: '' };
@@ -1246,14 +1224,10 @@ function fmtGap(v){ v = parseFloat(v); return (isNaN(v) ? 0.16 : v).toFixed(2) +
 function syncSpeedUI(){
   const r = parseInt(CFG.rate, 10);
   const rate = isNaN(r) ? 15 : r;
-  $('speedRange').value = rate;
-  $('speedVal').textContent = fmtRate(rate);
   $('fRate').value = rate;
   $('fRateVal').textContent = fmtRate(rate);
   const g = parseFloat(CFG.sentence_gap);
   const gap = isNaN(g) ? 0.16 : g;
-  $('gapRange').value = gap;
-  $('gapVal').textContent = fmtGap(gap);
   $('fGap').value = gap;
   $('fGapVal').textContent = fmtGap(gap);
 }
@@ -1758,7 +1732,7 @@ async function replayText(text){
 }
 
 /* ---------- 音频播放（Web Audio：裁剪首尾静音 + 句间可控短停顿） ---------- */
-// 句间停顿（秒）：可在右上角 / 设置里调，默认 0.16s（实际静音 ≈ 停顿 + 0.045s 尾音 + 0.015s 起音）
+// 句间停顿（秒）：在「设置 → 老师的声音」里调，默认 0.16s（实际静音 ≈ 停顿 + 0.045s 尾音 + 0.015s 起音）
 function gapSec(){
   const v = parseFloat(CFG.sentence_gap);
   return isNaN(v) ? 0.16 : Math.max(0.03, Math.min(0.8, v));
@@ -2283,36 +2257,6 @@ function bindUI(){
   $('fRate').addEventListener('input', e => {
     const v = parseInt(e.target.value, 10);
     $('fRateVal').textContent = (v >= 0 ? '+' : '') + v + '%';
-  });
-  // 顶部语速滑块：拖动即时生效（后续合成的语音用新语速），停手后自动保存
-  $('speedRange').addEventListener('input', e => {
-    const v = parseInt(e.target.value, 10);
-    $('speedVal').textContent = fmtRate(v);
-    $('fRate').value = v;
-    $('fRateVal').textContent = fmtRate(v);
-    CFG.rate = v;
-    clearTimeout(speedSaveTimer);
-    speedSaveTimer = setTimeout(async () => {
-      try {
-        const r = JSON.parse(await api('save_config', JSON.stringify({ rate: v })));
-        if (r.ok) CFG = r.config;
-      } catch(e){}
-    }, 300);
-  });
-  // 顶部句间停顿滑块：拖动即时生效（对下一条开始排程的句子生效），停手后自动保存
-  $('gapRange').addEventListener('input', e => {
-    const v = parseFloat(e.target.value);
-    $('gapVal').textContent = fmtGap(v);
-    $('fGap').value = v;
-    $('fGapVal').textContent = fmtGap(v);
-    CFG.sentence_gap = v;
-    clearTimeout(gapSaveTimer);
-    gapSaveTimer = setTimeout(async () => {
-      try {
-        const r = JSON.parse(await api('save_config', JSON.stringify({ sentence_gap: v })));
-        if (r.ok) CFG = r.config;
-      } catch(e){}
-    }, 300);
   });
   $('fGap').addEventListener('input', e => {
     const v = parseFloat(e.target.value);
