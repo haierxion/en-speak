@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)](#-下载安装)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](#-从源码运行)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/haierxion/en-speak/releases)
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/haierxion/english-speaking-practice/releases)
 
 [⬇️ 下载安装](#-下载安装) · [✨ 功能亮点](#-为什么用它) · [🗺 版本路线](#-roadmap) · [❓ 常见问题](#-faq) · [🧑‍💻 源码运行](#-从源码运行)
 
@@ -55,7 +55,7 @@
 
 ## 🚀 下载安装
 
-前往 [**Releases**](https://github.com/haierxion/en-speak/releases) 下载最新版，解压后双击 `ENSpeak.exe` 即可，**不需要安装 Python**。
+前往 [**Releases**](https://github.com/haierxion/english-speaking-practice/releases) 下载最新版，解压后双击 `ENSpeak.exe` 即可，**不需要安装 Python**。
 
 | 安装包 | 大小 | 适合谁 |
 |---|---|---|
@@ -77,8 +77,8 @@
 需要 [Python 3.13](https://www.python.org/downloads/)：
 
 ```bash
-git clone https://github.com/haierxion/en-speak.git
-cd en-speak/desktop
+git clone https://github.com/haierxion/english-speaking-practice.git
+cd english-speaking-practice/desktop
 run_desktop.bat        # 首次自动创建 .venv 并安装依赖
 ```
 
@@ -208,7 +208,7 @@ Nice, sounds like you're a regular! ...
 ## 🗂 项目结构
 
 ```
-en-speak/
+english-speaking-practice/
 ├── README.md               本文件
 ├── LICENSE                 MIT 协议
 ├── .gitignore
@@ -227,7 +227,7 @@ en-speak/
 
 ## 🤝 贡献 / License
 
-- 发现 bug 或有新想法 → [开 Issue](https://github.com/haierxion/en-speak/issues)；欢迎 PR 👏
+- 发现 bug 或有新想法 → [开 Issue](https://github.com/haierxion/english-speaking-practice/issues)；欢迎 PR 👏
 - 本项目采用 [MIT License](LICENSE) 开源，可自由使用、修改、分发。
 
 <div align="center">
