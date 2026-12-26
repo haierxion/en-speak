@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EN Speak · 多语种口语陪练</title>
+<style>
+:root{
+  --bg:#f3f4fa;
+  --panel:#ffffff;
+  --panel-2:#f6f7fc;
+  --border:#e6e8f1;
+  --hover:#f0f1f8;
+  --text:#1b1f33;
+  --text-2:#5f6680;
+  --text-3:#9299b0;
+  --accent:#6366f1;
+  --accent-2:#8b5cf6;
+  --accent-hover:#5558e8;
+  --accent-soft:#eef0ff;
+  --accent-text:#4d50d8;
+  --accent-ring:rgba(99,102,241,.18);
+  --green:#10b981;
+  --green-text:#047857;
+  --red:#ef4444;
+  --amber:#f59e0b;
+  --fix-bg:rgba(16,185,129,.09);
+  --switch-bg:#d5d8e6;
+  --scroll:#d3d6e4;
+  --glow:rgba(99,102,241,.10);
+  --shadow-sm:0 1px 2px rgba(20,24,40,.05);
+  --shadow-md:0 8px 24px -8px rgba(20,24,40,.14);
+  --modal-backdrop:rgba(15,18,30,.42);
+}
+[data-theme="dark"]{
+  --bg:#0e1017;
+  --panel:#161923;
+  --panel-2:#1b1f2d;
+  --border:#272c3f;
+  --hover:#1e2232;
+  --text:#e8ebf5;
+  --text-2:#9ca5bf;
+  --text-3:#6a7290;
+  --accent:#7c7ff5;
+  --accent-2:#a78bfa;
+  --accent-hover:#8f92ff;
+  --accent-soft:#242848;
+  --accent-text:#a5a8ff;
+  --accent-ring:rgba(124,127,245,.28);
+  --green:#34d399;
+  --green-text:#6ee7b7;
+  --fix-bg:rgba(52,211,153,.09);
+  --switch-bg:#343a52;
+  --scroll:#2e344a;
+  --glow:rgba(99,102,241,.16);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+  --shadow-md:0 8px 24px -8px rgba(0,0,0,.55);
+  --modal-backdrop:rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);
+  font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,-apple-system,sans-serif;
+  font-size:14px;-webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+button{font-family:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 自定义标题栏 ---------- */
+#titlebar{
+  height:40px;flex:none;display:flex;align-items:center;
+  background:var(--panel);border-bottom:1px solid var(--border);
+  position:relative;z-index:50;
+}
+.tb-drag{
+  flex:1;height:100%;display:flex;align-items:center;gap:9px;padding-left:14px;
+  cursor:default;
+}
+.brand-logo{
+  width:24px;height:24px;border-radius:8px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 8px -2px rgba(99,102,241,.5);
+}
+.brand-name{font-size:13.5px;font-weight:700;letter-spacing:.01em}
+.brand-sub{font-size:12px;color:var(--text-3);margin-left:2px}
+.tb-actions{display:flex;height:100%}
+.tb-btn{
+  width:44px;height:100%;border:none;background:transparent;color:var(--text-2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .12s,color .12s;
+}
+.tb-btn:hover{background:var(--hover);color:var(--text)}
+.tb-btn.close:hover{background:#e81123;color:#fff}
+#themeBtn{width:38px}
+
+/* ---------- 布局 ---------- */
+#app{flex:1;display:flex;min-height:0}
+#sidebar{
+  width:256px;flex:none;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:16px 12px 14px;min-height:0;
+}
+.side-label{
+  font-size:11.5px;font-weight:700;color:var(--text-3);letter-spacing:.1em;
+  padding:0 10px 7px;flex:none;
+}
+.lang-ico{font-size:14px;flex:none;line-height:1}
+.lang-tag{font-size:12px;font-weight:600;color:var(--text-2);flex:none;white-space:nowrap}
+.lang-row{
+  display:flex;align-items:center;gap:6px;flex:none;height:34px;margin-bottom:6px;
+  padding:0 6px 0 10px;border-radius:11px;background:var(--panel-2);
+  border:1px solid var(--border);color:var(--text-2);transition:border-color .15s;
+}
+.lang-row:focus-within{border-color:var(--accent)}
+.lang-row svg{flex:none}
+.lang-row select{
+  flex:1;min-width:0;height:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;appearance:none;padding:0 18px 0 0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23868da6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;background-position:right 2px center;
+}
+#scenarioList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px;min-height:0}
+.sc-item{
+  display:flex;align-items:center;gap:9px;width:100%;border:none;background:transparent;
+  padding:5px 9px;border-radius:10px;cursor:pointer;color:var(--text);font:inherit;
+  text-align:left;transition:background .15s,color .15s;flex:none;
+}
+.sc-item:hover{background:var(--hover)}
+.sc-item.active{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.sc-ico{
+  width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex:none;line-height:1;
+}
+.sc-item > span:last-child{min-width:0;flex:1;overflow:hidden}
+.sc-name{font-size:13px;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-en{font-size:10.5px;color:var(--text-3);margin-top:1px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-item.active .sc-en{color:var(--accent-text);opacity:.75}
+.sc-label-2{margin-top:4px;padding-top:8px;border-top:1px solid var(--border)}
+.sc-row{display:flex;align-items:center;flex:none;min-width:0}
+.sc-row .sc-item{flex:1;min-width:0}
+.sc-acts{display:none;gap:2px;padding-right:4px;flex:none}
+.sc-row:hover .sc-acts{display:flex}
+.sc-act{
+  width:24px;height:24px;border:none;border-radius:7px;background:transparent;color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.12s;
+}
+.sc-act:hover{background:var(--hover);color:var(--text)}
+.sc-act.armed{background:var(--red);color:#fff}
+.sc-add{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:8px 10px;margin:8px 0 0;
+  border-radius:11px;border:1px dashed var(--border);background:transparent;color:var(--text-2);
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s;flex:none;
+}
+.sc-add:hover{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.sc-empty{font-size:11.5px;color:var(--text-3);padding:2px 10px 6px}
+
+.side-bottom{margin-top:10px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;flex:none}
+.engine-card{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.engine-row{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.15);flex:none}
+.engine-sub{font-size:11px;color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+  padding:9px 10px;border-radius:11px;border:1px solid var(--border);background:var(--panel);
+  color:var(--text-2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.settings-btn:hover{background:var(--hover);color:var(--text);border-color:var(--accent)}
+
+/* ---------- 主区域 ---------- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;
+  background:radial-gradient(1100px 380px at 68% -12%,var(--glow),transparent 65%),var(--bg);}
+#chatHeader{
+  height:66px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;
+}
+.h-left{display:flex;align-items:center;gap:12px;min-width:0}
+.h-icon{
+  width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex:none;line-height:1;
+}
+.h-left h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
+.h-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.h-right{display:flex;align-items:center;gap:8px}
+.ghost-btn{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--panel);
+  color:var(--text-2);font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:10px;
+  cursor:pointer;transition:background .15s,color .15s,border-color .15s;box-shadow:var(--shadow-sm);
+}
+.ghost-btn:hover{background:var(--hover);color:var(--text);border-color:var(--red)}
+.speed-ctl{
+  display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--border);color:var(--text-2);box-shadow:var(--shadow-sm);
+}
+.speed-ctl svg{flex:none}
+.speed-ctl input[type=range]{width:84px;height:4px;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
+.speed-ctl #speedVal,.speed-ctl #gapVal{font-size:12px;font-weight:700;color:var(--accent-text);min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 纯语音模式 ---------- */
+#voiceScreen{display:none;flex:1;min-height:0;flex-direction:row;align-items:stretch;gap:16px;padding:6px 22px 16px}
+body.voiconly #voiceScreen{display:flex}
+body.voiconly #chatScroll, body.voiconly #composer{display:none}
+.vs-stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow-y:auto;padding:8px 6px}
+.vs-orb{
+  width:112px;height:112px;border-radius:36px;display:flex;align-items:center;justify-content:center;
+  font-size:52px;background:var(--accent-soft);line-height:1;flex:none;
+  box-shadow:inset 0 0 0 1px var(--border),0 16px 40px -16px rgba(99,102,241,.5);
+  transition:transform .22s,background .2s;
+}
+body[data-state="recording"] .vs-orb{transform:scale(1.08);background:rgba(244,63,94,.14)}
+body[data-state="speaking"] .vs-orb{transform:scale(1.04)}
+.vs-wave{display:flex;align-items:center;gap:3px;height:34px;flex:none}
+.vs-wave i{display:block;width:4px;height:4px;border-radius:2px;background:var(--accent);transition:height .07s linear}
+.vs-status{font-size:17px;font-weight:600;color:var(--text);text-align:center}
+.vs-mic{width:92px;height:92px}
+.vs-hint{font-size:12px;color:var(--text-3)}
+/* 纠错 与「我说过的话」：都做直接写在界面上的文字——无卡片、无边框、无底色 */
+.vs-panel{background:transparent;border:none;border-radius:0;box-shadow:none;text-align:left}
+.vs-panel-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.04em;flex:none}
+.vs-correction{width:100%;max-width:560px;box-sizing:border-box;padding:0 4px;display:flex;flex-direction:column;gap:4px;user-select:text;flex:none}
+.vs-correction.hidden{display:none}
+.vs-fix-label{color:var(--green-text)}
+.vs-fix-text{font-size:15px;font-weight:600;color:var(--text);line-height:1.5}
+.vs-note{font-size:13px;color:var(--text-2);line-height:1.55;padding:0}
+.vs-note.hidden{display:none}
+.vs-userlog{width:250px;flex:none;display:flex;flex-direction:column;min-height:0;margin:30px 0 8px;padding:0}
+.vs-userlog.hidden{display:none}
+.vs-userlog-body{
+  flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-right:6px;overscroll-behavior:contain;
+  --ft:1px;--fb:1px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);
+}
+.vs-userlog-body.fade-top{--ft:28px}
+.vs-userlog-body.fade-bottom{--fb:28px}
+.vs-userlog-body::-webkit-scrollbar{width:6px}
+.vs-userlog-body::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:6px}
+.vs-userlog-body:hover::-webkit-scrollbar-thumb{background:var(--text-3)}
+#vsUserLogList{display:flex;flex-direction:column;gap:6px;padding:2px 0}
+.vs-userlog-item{font-size:12.5px;line-height:1.55;color:var(--text-2);word-break:break-word;padding:0}
+.vs-userlog-item:last-child{color:var(--text);font-weight:600}
+
+#chatScroll{flex:1;overflow-y:auto;padding:10px 26px 8px;min-height:0}
+#chat{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* ---------- 欢迎页 ---------- */
+#welcome{display:none;max-width:760px;margin:0 auto;padding:2.5vh 10px 14px;text-align:center;flex-direction:column;align-items:center}
+#welcome.show{display:flex;animation:fadeUp .35s ease both}
+.orb{
+  width:66px;height:66px;border-radius:21px;display:flex;align-items:center;justify-content:center;
+  font-size:31px;margin-bottom:13px;box-shadow:inset 0 0 0 1px var(--border),0 10px 26px -10px rgba(99,102,241,.35);
+  line-height:1;
+}
+#welcome h2{font-size:24px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+.welcome-sub{color:var(--text-2);font-size:14px;line-height:1.65;margin:0 0 13px;max-width:490px}
+.feature-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:13px}
+.feature-chips span{
+  font-size:12.5px;color:var(--text-2);background:var(--panel);border:1px solid var(--border);
+  padding:5px 12px;border-radius:999px;box-shadow:var(--shadow-sm);
+}
+.try-say{display:flex;align-items:center;gap:8px;margin:0 0 15px;color:var(--text-3);font-size:12.5px;flex-wrap:wrap;justify-content:center}
+.opener-chip{
+  border:1px solid var(--border);background:var(--panel);color:var(--accent-text);
+  padding:7px 15px;border-radius:999px;font:inherit;font-size:13.5px;cursor:pointer;
+  box-shadow:var(--shadow-sm);transition:transform .15s,border-color .15s;
+}
+.opener-chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.quick-title{font-size:11.5px;color:var(--text-3);letter-spacing:.08em;font-weight:700;margin-bottom:9px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;width:100%}
+.quick-card{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 8px 10px;min-width:0;overflow:hidden;
+  border-radius:14px;border:1px solid var(--border);background:var(--panel);cursor:pointer;
+  font:inherit;color:var(--text);box-shadow:var(--shadow-sm);
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+}
+.quick-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--accent)}
+.quick-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+.quick-name{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-en{font-size:11px;color:var(--text-3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-more{font-size:11.5px;color:var(--text-3);margin-top:9px}
+.welcome-tip{font-size:12.5px;color:var(--text-3);margin:0}
+
+/* ---------- 消息气泡 ---------- */
+.msg{display:flex;gap:12px;animation:fadeUp .25s ease both}
+.msg.user{justify-content:flex-end}
+.msg.user .bubble{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  padding:11px 16px;border-radius:18px 18px 5px 18px;max-width:72%;
+  font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+  box-shadow:0 6px 18px -6px rgba(99,102,241,.45);user-select:text;
+}
+.msg.ai .avatar{
+  width:36px;height:36px;border-radius:12px;flex:none;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px -4px rgba(99,102,241,.5);
+}
+.msg.ai .content{max-width:78%;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.msg.ai .bubble{
+  background:var(--panel);border:1px solid var(--border);padding:13px 16px;
+  border-radius:5px 18px 18px 18px;font-size:15px;line-height:1.62;
+  box-shadow:var(--shadow-sm);word-break:break-word;user-select:text;
+  max-width:100%;
+}
+.msg.ai .bubble.empty{padding:14px 18px}
+.fix{background:var(--fix-bg);border-left:3px solid var(--green);border-radius:8px;padding:8px 12px 9px;margin-bottom:10px}
+.fix-head{font-size:11px;font-weight:700;color:var(--green-text);display:flex;align-items:center;gap:5px;margin-bottom:2px;letter-spacing:.02em}
+.fix-text{font-size:15px;font-weight:600;color:var(--text)}
+.reply{white-space:pre-wrap}
+.note{
+  display:flex;gap:6px;align-items:flex-start;margin-top:10px;font-size:13px;
+  color:var(--text-2);background:var(--panel-2);padding:7px 10px;border-radius:9px;line-height:1.55;
+}
+.note-icon{flex:none}
+.cursor{display:inline-block;width:7px;height:15px;background:var(--accent);border-radius:2px;margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+.typing{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--text-3);animation:typingBounce 1.2s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+.msg-actions{display:flex;gap:2px;opacity:0;transition:opacity .15s;padding-left:2px}
+.msg.ai:hover .msg-actions{opacity:1}
+.act{
+  display:inline-flex;align-items:center;gap:5px;border:none;background:transparent;color:var(--text-3);
+  font:inherit;font-size:12px;padding:4px 8px;border-radius:8px;cursor:pointer;transition:background .12s,color .12s;
+}
+.act:hover{background:var(--hover);color:var(--text)}
+.act-sel{
+  border:none;background:transparent;color:var(--text-3);font:inherit;font-size:12px;
+  padding:4px 4px;border-radius:8px;cursor:pointer;outline:none;max-width:96px;
+}
+.act-sel:hover{background:var(--hover);color:var(--text)}
+.translation{
+  border:1px solid var(--border);background:var(--panel-2);border-radius:10px;
+  padding:8px 12px;font-size:13.5px;line-height:1.6;color:var(--text);max-width:100%;
+  box-shadow:var(--shadow-sm);user-select:text;
+}
+.tr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.tr-label{font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.02em}
+.tr-close{border:none;background:transparent;color:var(--text-3);cursor:pointer;font-size:12px;padding:0 2px;line-height:1}
+.tr-close:hover{color:var(--text)}
+.tr-text{white-space:pre-wrap;word-break:break-word}
+
+/* ---------- 底部输入区 ---------- */
+#composer{flex:none;padding:2px 26px 10px}
+.status-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;height:26px;
+  font-size:12.5px;color:var(--text-2);margin-bottom:8px;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.status-row.busy .status-dot{background:var(--amber);animation:pulseDot 1s infinite}
+.status-row.rec{color:#e11d48}
+.status-row.rec .status-dot{background:#f43f5e;animation:pulseDot .8s infinite}
+.status-row.speak .status-dot{background:var(--accent);animation:pulseDot 1s infinite}
+.wave{display:none;align-items:center;gap:2.5px;height:26px}
+.wave.show{display:flex}
+.wave i{display:block;width:3px;height:3px;border-radius:2px;background:#f43f5e;transition:height .07s linear}
+.composer-row{display:flex;align-items:center;gap:12px;max-width:820px;margin:0 auto;width:100%}
+.input-wrap{
+  flex:1;display:flex;align-items:center;background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:3px 4px 3px 16px;box-shadow:var(--shadow-sm);
+  transition:border-color .15s,box-shadow .15s;min-width:0;
+}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+#textInput{
+  flex:1;border:none;outline:none;background:transparent;font:inherit;font-size:14.5px;
+  color:var(--text);height:42px;padding:0;min-width:0;
+}
+#textInput::placeholder{color:var(--text-3)}
+.send-btn{
+  width:36px;height:36px;border-radius:12px;border:none;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  transition:background .15s,opacity .15s;
+}
+.send-btn:hover{background:var(--accent-hover)}
+.send-btn:disabled{opacity:.32;cursor:default}
+.mic-btn{
+  width:58px;height:58px;border-radius:50%;border:none;flex:none;position:relative;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 8px 22px -6px rgba(99,102,241,.55);
+  transition:transform .15s,box-shadow .15s,background .2s;
+}
+.mic-btn:hover{transform:translateY(-1px) scale(1.03)}
+.mic-btn:active{transform:scale(.96)}
+.mic-btn .stop-icon{display:none}
+.mic-btn.recording{background:linear-gradient(135deg,#f43f5e,#f97316);box-shadow:0 8px 22px -6px rgba(244,63,94,.6)}
+.mic-btn.recording .mic-icon{display:none}
+.mic-btn.recording .stop-icon{display:flex}
+.mic-btn.recording::before,.mic-btn.recording::after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(244,63,94,.5);animation:pulseRing 1.6s ease-out infinite;pointer-events:none;
+}
+.mic-btn.recording::after{animation-delay:.8s}
+.mic-btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:0 6px 16px -6px rgba(99,102,241,.4)}
+.hint{text-align:center;font-size:11.5px;color:var(--text-3);margin-top:9px}
+
+/* ---------- 设置弹窗 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:var(--modal-backdrop);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.modal.show{opacity:1;pointer-events:auto}
+.modal-card{
+  width:600px;max-width:calc(100vw - 48px);max-height:calc(100vh - 72px);
+  background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  box-shadow:0 24px 64px -12px rgba(15,20,40,.4);display:flex;flex-direction:column;
+  transform:translateY(10px) scale(.985);transition:transform .2s;
+}
+.modal.show .modal-card{transform:none}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px 22px;flex:none}
+.modal-head h3{margin:0;font-size:17px;font-weight:700}
+.modal-head .tb-btn{width:34px;height:34px;border-radius:10px}
+.modal-body{padding:4px 22px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+.modal-body section{display:flex;flex-direction:column}
+.section-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field-label{font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.field-hint{font-size:11.5px;color:var(--text-3);font-weight:400;margin-top:5px}
+.input{
+  width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+  padding:9px 12px;font:inherit;font-size:14px;color:var(--text);outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+select.input{
+  appearance:none;cursor:pointer;padding-right:34px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23868da6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.key-wrap{position:relative}
+.key-wrap .input{padding-right:58px}
+.eye-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  border:none;background:transparent;color:var(--text-3);font:inherit;font-size:12px;
+  padding:5px 8px;border-radius:7px;cursor:pointer;
+}
+.eye-btn:hover{background:var(--hover);color:var(--text)}
+.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.prov-card{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;
+  border:1.5px solid var(--border);background:var(--panel-2);cursor:pointer;
+  font:inherit;color:var(--text);text-align:left;transition:border-color .15s,background .15s;min-width:0;
+}
+.prov-card:hover{border-color:var(--text-3)}
+.prov-card.sel{border-color:var(--accent);background:var(--accent-soft)}
+.prov-card.sel .prov-name{color:var(--accent-text)}
+.prov-ico{
+  width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;flex:none;line-height:1;
+}
+.prov-card > span:last-child{min-width:0}
+.prov-name{font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prov-sub{font-size:10.5px;color:var(--text-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.prov-fields{border-left:2px solid var(--border);padding-left:14px;margin-left:2px}
+.key-help{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:11.5px;color:var(--text-3);min-height:17px}
+.key-link{color:var(--accent-text);text-decoration:none;font-weight:600;white-space:nowrap;cursor:pointer}
+.key-link:hover{text-decoration:underline}
+.ollama-status{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:12px;
+  padding:8px 10px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);
+}
+.os-dot{width:8px;height:8px;border-radius:50%;background:var(--text-3);flex:none}
+.ollama-status.ok .os-dot{background:var(--green)}
+.ollama-status.bad .os-dot{background:var(--red)}
+.ollama-status.checking .os-dot{animation:pulseDot .8s infinite}
+.mini-btn{
+  margin-left:auto;border:1px solid var(--border);background:var(--panel);color:var(--text-2);
+  font:inherit;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:7px;cursor:pointer;flex:none;
+  transition:border-color .15s,color .15s;
+}
+.mini-btn:hover{border-color:var(--accent);color:var(--accent-text)}
+.model-chips{display:flex;flex-wrap:wrap;gap:6px}
+.model-chip{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--panel-2);
+  color:var(--text);font:inherit;font-size:12.5px;padding:5px 9px;border-radius:8px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.model-chip:hover{border-color:var(--accent)}
+.model-chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.chip-size{font-size:10.5px;color:var(--text-3);font-weight:400}
+.model-chip.on .chip-size{color:var(--accent-text);opacity:.8}
+.ollama-pull-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.btn.sm{padding:7px 13px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:default}
+.progress{height:8px;border-radius:99px;background:var(--panel-2);border:1px solid var(--border);overflow:hidden;margin-bottom:6px}
+.progress-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+.progress-text{font-size:12px;color:var(--text-2)}
+.install-box{padding:12px 14px;border-radius:12px;border:1px dashed var(--border);background:var(--panel-2);margin-bottom:10px}
+.install-title{font-size:13px;font-weight:600;margin-bottom:8px}
+.install-actions{display:flex;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.hidden{display:none !important}
+.hidden{display:none !important}
+.switch-row{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;padding:4px 0}
+.switch{position:relative;width:40px;height:22px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--switch-bg);border-radius:999px;transition:.2s;cursor:pointer}
+.switch span::before{
+  content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:.2s;
+}
+.switch input:checked + span{background:var(--accent)}
+.switch input:checked + span::before{transform:translateX(18px)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.rate-val{font-weight:700;color:var(--accent-text);font-size:12.5px}
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;align-self:flex-start}
+.seg button{border:none;background:transparent;padding:6px 16px;border-radius:8px;font:inherit;font-size:13px;color:var(--text-2);cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm)}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px 18px;border-top:1px solid var(--border);margin-top:6px;flex:none}
+/* ---------- 自定义情景弹窗 ---------- */
+.sc-ai-row{display:flex;gap:8px}
+.sc-ai-row .input{flex:1;min-width:0}
+.sc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc-icon-row{display:flex;gap:10px;align-items:flex-start}
+.sc-icon-input{width:62px;flex:none;text-align:center;font-size:20px;padding:7px 4px}
+.emoji-palette{display:flex;flex-wrap:wrap;gap:3px;max-height:96px;overflow-y:auto;padding:2px;flex:1}
+.emoji-btn{width:30px;height:30px;border:1px solid transparent;border-radius:8px;background:transparent;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.emoji-btn:hover{background:var(--hover);border-color:var(--border)}
+textarea.input{resize:vertical;min-height:66px;line-height:1.5;font-family:inherit;font-size:13px}
+.btn{
+  border-radius:10px;border:1px solid var(--border);padding:9px 18px;font:inherit;font-size:13.5px;
+  font-weight:600;cursor:pointer;transition:background .15s,border-color .15s;background:var(--panel);color:var(--text-2);
+}
+.btn:hover{background:var(--hover);color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(99,102,241,.5)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:#232842;color:#fff;padding:9px 16px;border-radius:12px;font-size:13px;
+  box-shadow:0 10px 30px -8px rgba(0,0,0,.45);animation:fadeUp .22s ease both;max-width:70vw;
+  display:flex;align-items:center;gap:8px;line-height:1.45;
+}
+.toast.error{background:#dc2626}
+.toast.warn{background:#d97706}
+.toast.ok{background:#059669}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes pulseRing{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.7);opacity:0}}
+@keyframes typingBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="titlebar">
+  <div class="tb-drag pywebview-drag-region" id="tbDrag">
+    <div class="brand-logo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    </div>
+    <span class="brand-name">EN Speak</span>
+    <span class="brand-sub">多语种口语陪练</span>
+  </div>
+  <div class="tb-actions">
+    <button class="tb-btn" id="themeBtn" title="切换浅色 / 深色"></button>
+    <button class="tb-btn" id="minBtn" title="最小化">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button class="tb-btn" id="maxBtn" title="最大化 / 还原">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+    </button>
+    <button class="tb-btn close" id="closeBtn" title="关闭">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="lang-row" title="我的语言：语音识别、「试试这样说」例句和提示都用它（我说的话）">
+      <span class="lang-ico">👤</span><span class="lang-tag">我说</span>
+      <select id="userLangSel" aria-label="我的语言"></select>
+    </div>
+    <div class="lang-row" title="AI 回答语言：老师回复、朗读音色和情景名用它的语言">
+      <span class="lang-ico">🤖</span><span class="lang-tag">AI 回答</span>
+      <select id="aiLangSel" aria-label="AI 回答语言"></select>
+    </div>
+    <div class="lang-row" title="回答风格：老师说话的语气和用词（切换时自动换推荐音色）">
+      <span class="lang-ico">🎭</span><span class="lang-tag">风格</span>
+      <select id="styleSel" aria-label="回答风格"></select>
+    </div>
+    <nav id="scenarioList"></nav>
+    <button class="sc-add" id="addScenarioBtn">＋ 新建自定义情景</button>
+    <div class="side-bottom">
+      <div class="engine-card">
+        <div class="engine-row"><span class="pulse-dot"></span><span id="engineName">DeepSeek</span></div>
+        <div class="engine-sub" id="modelInfo">Whisper · 加载中…</div>
+      </div>
+      <button id="settingsBtn" class="settings-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        设置
+      </button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="chatHeader">
+      <div class="h-left">
+        <div class="h-icon" id="hIcon">💬</div>
+        <div>
+          <h1 id="hTitle">自由对话</h1>
+          <div class="h-sub" id="hSub">Free Talk</div>
+        </div>
+      </div>
+      <div class="h-right">
+        <div class="speed-ctl" title="朗读语速：拖动即时生效（对之后合成的语音生效）">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <input type="range" id="speedRange" min="-20" max="30" step="5" aria-label="朗读语速">
+          <span id="speedVal">+15%</span>
+        </div>
+        <div class="speed-ctl" title="句间停顿：两个句子之间的停顿时长，拖动即时生效">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+          <input type="range" id="gapRange" min="0.05" max="0.5" step="0.01" aria-label="句间停顿">
+          <span id="gapVal">0.16s</span>
+        </div>
+        <button class="ghost-btn" id="clearBtn" title="清空本局对话">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          清空对话
+        </button>
+      </div>
+    </header>
+
+    <!-- 纯语音模式：不显示对话文字，只显示大麦克风 -->
+    <div id="voiceScreen">
+      <div class="vs-stage">
+        <div class="vs-orb" id="vsOrb">🎙</div>
+        <div class="vs-wave" id="vsWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="vs-status" id="vsStatus">点击麦克风开始说话</div>
+        <button id="vsMicBtn" class="mic-btn vs-mic" title="点击说话（空格键）">
+          <span class="mic-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+          </span>
+          <span class="stop-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>
+          </span>
+        </button>
+        <div class="vs-hint">点击麦克风说话，再点一次结束 · 空格键也可以</div>
+        <div id="vsCorrection" class="vs-panel vs-correction hidden">
+          <div class="vs-panel-head"><span class="vs-fix-label">✓ 更正的表达</span></div>
+          <div class="vs-fix-text"></div>
+          <div class="vs-note hidden"></div>
+        </div>
+      </div>
+      <aside id="vsUserLog" class="vs-panel vs-userlog hidden">
+        <div class="vs-panel-head"><span class="vs-userlog-title">我说过的话</span></div>
+        <div class="vs-userlog-body" id="vsUserLogBody">
+          <div id="vsUserLogList"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="chatScroll">
+      <div id="chat"></div>
+      <div id="welcome"></div>
+    </div>
+
+    <footer id="composer">
+      <div class="status-row" id="statusRow">
+        <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">就绪</span>
+      </div>
+      <div class="composer-row">
+        <div class="input-wrap">
+          <input id="textInput" type="text" placeholder="输入英文句子，按 Enter 发送…" autocomplete="off" spellcheck="false">
+          <button id="sendBtn" class="send-btn" title="发送" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+          </button>
+        </div>
+        <button id="micBtn" class="mic-btn" title="点击录音（空格键）">
+          <span class="mic-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+          </span>
+          <span class="stop-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="hint">空格键 开始 / 结束录音 · Enter 发送 · Esc 停止朗读</div>
+    </footer>
+  </main>
+</div>
+
+<!-- 设置弹窗 -->
+<div id="modal" class="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>设置</h3>
+      <button class="tb-btn" id="modalClose" title="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <section>
+        <div class="section-title">对话引擎 <span class="field-hint" style="margin:0;font-weight:400">选择 AI 服务商，各家的 API Key 分开保存</span></div>
+        <div class="provider-grid" id="providerGrid"></div>
+        <div class="prov-fields">
+          <div id="cloudFields">
+            <div class="field">
+              <div class="field-label"><span id="keyLabel">API Key</span><span class="field-hint" style="margin:0">只保存在本机 config.json</span></div>
+              <div class="key-wrap">
+                <input class="input" id="fApiKey" type="password" placeholder="粘贴 API Key…" autocomplete="off" spellcheck="false">
+                <button type="button" class="eye-btn" id="eyeBtn">显示</button>
+              </div>
+              <div class="key-help"><span id="keyNote"></span><a href="#" id="getKeyLink" class="key-link">去获取 API Key ↗</a></div>
+            </div>
+            <div class="field hidden" id="customBaseField">
+              <div class="field-label">接口地址（Base URL）</div>
+              <input class="input" id="fCustomBase" placeholder="https://api.example.com/v1" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <div class="field-label">模型</div>
+              <input class="input" id="fModel" list="modelList" placeholder="选择或输入模型名" spellcheck="false" autocomplete="off">
+              <datalist id="modelList"></datalist>
+            </div>
+          </div>
+
+          <div id="ollamaPanel" class="hidden">
+            <div class="ollama-status checking" id="ollamaStatus">
+              <span class="os-dot"></span><span id="ollamaStatusText">正在检测 Ollama…</span>
+              <button type="button" class="mini-btn" id="ollamaRefresh">重新检测</button>
+            </div>
+            <div class="field">
+              <div class="field-label">已安装的模型（点击选用）</div>
+              <div class="model-chips" id="ollamaInstalled"></div>
+            </div>
+            <div class="field">
+              <div class="field-label">模型名称（可点上面已装的，或输入新的）</div>
+              <input class="input" id="fOllamaModel" list="ollamaModelList" placeholder="qwen2.5:3b" spellcheck="false" autocomplete="off">
+              <datalist id="ollamaModelList"></datalist>
+            </div>
+            <div class="ollama-pull-row" id="ollamaPullRow">
+              <button type="button" class="btn primary sm" id="ollamaPullBtn">⬇ 下载该模型</button>
+              <span class="field-hint" style="margin:0">从 Ollama 官方源下载到本机（免费）</span>
+            </div>
+            <div id="ollamaProgressWrap" class="hidden">
+              <div class="progress"><div class="progress-bar" id="ollamaProgressBar"></div></div>
+              <div class="progress-text" id="ollamaProgressText">准备下载…</div>
+            </div>
+            <div id="ollamaNotInstalled" class="install-box hidden">
+              <div class="install-title">还没有安装或启动 Ollama？</div>
+              <div class="install-actions">
+                <button type="button" class="btn primary sm" id="ollamaInstallBtn">下载安装 Ollama</button>
+                <button type="button" class="btn sm" id="ollamaRetryBtn">已安装，重新检测</button>
+              </div>
+              <div class="field-hint" style="margin:0">点「下载安装 Ollama」会打开官网下载页（Windows 一键安装包）。装好后 Ollama 会自动在后台运行，再点「重新检测」即可。</div>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <div class="field-label">服务地址（默认不用改）</div>
+              <input class="input" id="fOllamaUrl" placeholder="http://127.0.0.1:11434" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">纠错解释</div>
+        <div class="field">
+          <div class="field-label">母语（老师解释错误时用的语言）</div>
+          <select class="input" id="fNative"></select>
+          <div class="field-hint">老师指出你的错误时，「更正的表达」下面那行解释会用这个语言写（默认中文）。</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">老师的声音</div>
+        <div class="field">
+          <div class="field-label">音色（Microsoft Edge 神经语音）</div>
+          <select class="input" id="fVoice"></select>
+        </div>
+        <div class="field">
+          <div class="field-label"><span>语速</span><span class="rate-val" id="fRateVal">+15%</span></div>
+          <input type="range" id="fRate" min="-20" max="30" step="5">
+        </div>
+        <div class="field">
+          <div class="field-label"><span>句间停顿</span><span class="rate-val" id="fGapVal">0.16s</span></div>
+          <input type="range" id="fGap" min="0.05" max="0.5" step="0.01">
+          <div class="field-hint">两个句子之间的停顿时长。越小越连贯，建议 0.10–0.20 秒。</div>
+        </div>
+        <div class="switch-row">
+          <span>自动朗读老师的回复</span>
+          <label class="switch"><input type="checkbox" id="fAutoplay"><span></span></label>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">语音识别</div>
+        <div class="field">
+          <div class="field-label">Whisper 模型</div>
+          <select class="input" id="fWhisper"></select>
+          <div class="field-hint">首次使用某个模型会自动下载。更改后会自动重新加载。</div>
+        </div>
+        <div class="field">
+          <div class="field-label">识别设备</div>
+          <select class="input" id="fDevice"></select>
+          <div class="field-hint">没有 NVIDIA 显卡的电脑会自动用 CPU 识别（慢一些但可用），不需要额外设置。</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">外观</div>
+        <div class="field">
+          <div class="field-label">界面语言</div>
+          <div class="seg" id="uiLangSeg">
+            <button type="button" data-ui="zh">简体中文</button>
+            <button type="button" data-ui="en">English</button>
+          </div>
+          <div class="field-hint">保存后界面立即切换语言</div>
+        </div>
+        <div class="field">
+          <div class="field-label">主题</div>
+          <div class="seg" id="themeSeg">
+            <button type="button" data-theme="light">浅色</button>
+            <button type="button" data-theme="dark">深色</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="cancelBtn">取消</button>
+      <button class="btn primary" id="saveBtn">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自定义情景弹窗 -->
+<div id="scModal" class="modal">
+  <div class="modal-card" style="width:620px">
+    <div class="modal-head">
+      <h3 id="scModalTitle">新建自定义情景</h3>
+      <button class="tb-btn" id="scModalClose" title="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <section>
+        <div class="section-title">✨ AI 一键生成 <span class="field-hint" style="margin:0;font-weight:400">输入一句想法，自动填好下面的内容（也可以跳过，自己手填）</span></div>
+        <div class="sc-ai-row">
+          <input class="input" id="scIdea" placeholder="例如：去银行开账户 / 和室友讨论周末计划 / 手机店修手机…" spellcheck="false" autocomplete="off">
+          <button type="button" class="btn primary sm" id="scGenBtn">✨ 生成</button>
+        </div>
+        <div class="field-hint" style="margin-top:6px">生成会使用当前配置的 AI（设置 → 对话引擎）；内置情景就是按这个格式写的。</div>
+      </section>
+
+      <section>
+        <div class="field">
+          <div class="field-label">情景名称 <span class="field-hint" style="margin:0">侧栏里显示的名字</span></div>
+          <div class="sc-two">
+            <input class="input" id="scName" placeholder="中文名，如：银行开户" maxlength="20" autocomplete="off">
+            <input class="input" id="scEn" placeholder="英文名，如 Bank Account" maxlength="32" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">图标 <span class="field-hint" style="margin:0">点一个 emoji，或直接在左边输入</span></div>
+          <div class="sc-icon-row">
+            <input class="input sc-icon-input" id="scIcon" maxlength="8" placeholder="💬" autocomplete="off">
+            <div class="emoji-palette" id="scEmojiPalette"></div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">场景介绍 <span class="field-hint" style="margin:0">显示在欢迎页，中文一句话</span></div>
+          <input class="input" id="scDesc" placeholder="你扮演客户，老师扮演银行柜员。练习开户、问账户类型和手续费。" maxlength="160" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="field-label">试试这样说 <span class="field-hint" style="margin:0">学习者开口的第一句英语（可选）</span></div>
+          <input class="input" id="scOpener" placeholder="Hi, I'd like to open a new bank account, please." spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="field-label">老师的角色设定 <span class="field-hint" style="margin:0">告诉 AI 它扮演谁、怎么聊（AI 生成会自动填英文）</span></div>
+          <textarea class="input" id="scRole" rows="3" placeholder="You are a bank teller. The learner is a customer opening a new account. Ask about ID, account type, and explain fees..." spellcheck="false"></textarea>
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="scCancelBtn">取消</button>
+      <button class="btn primary" id="scSaveBtn">保存情景</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+window.__errs = [];
+window.addEventListener('error', e => window.__errs.push(String(e.message)));
+window.addEventListener('unhandledrejection', e => window.__errs.push('rejection: ' + String(e.reason)));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICON = {
+  sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  spark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg>',
+  check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  speaker: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  edit: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+};
+const EMOJI_LIST = ['☕','🍽️','🏨','✈️','💼','🗺️','🩺','🛍️','🏦','🏥','🏫','📚','💻','📱','🚗','🚌','🚇','🚕','🏠','🛒','💳','📦','📮','📞','🎬','🎵','⚽','🏋️','🍔','🍕','🍜','🍣','🎂','🍺','💬','🧑‍💼','🧑‍🏫','🧑‍⚕️','🧑‍🚒','🧑‍🍳','🧑‍✈️','🧑‍🎓','🐶','🐱','🌍','🎓','💡'];
+
+/* ---------- 界面语言（中文 / English） ---------- */
+const EN = {
+  // —— 静态界面 ——
+  '多语种口语陪练': 'Speaking Practice',
+  '＋ 新建自定义情景': '+ New custom scenario',
+  'Whisper · 加载中…': 'Whisper · loading…',
+  '设置': 'Settings',
+  '自由对话': 'Free Talk',
+  '清空对话': 'Clear chat',
+  '就绪': 'Ready',
+  '空格键 开始 / 结束录音 · Enter 发送 · Esc 停止朗读': 'Space: start / stop recording · Enter: send · Esc: stop reading',
+  '对话引擎': 'AI engine',
+  '选择 AI 服务商，各家的 API Key 分开保存': 'Pick an AI provider — each API key is saved separately',
+  '只保存在本机 config.json': 'Stored locally in config.json only',
+  '显示': 'Show',
+  '隐藏': 'Hide',
+  '去获取 API Key ↗': 'Get API Key ↗',
+  '接口地址（Base URL）': 'Base URL',
+  '模型': 'Model',
+  '正在检测 Ollama…': 'Checking Ollama…',
+  '重新检测': 'Re-check',
+  '已安装的模型（点击选用）': 'Installed models (click to use)',
+  '模型名称（可点上面已装的，或输入新的）': 'Model name (pick an installed one above or type a new one)',
+  '⬇ 下载该模型': '⬇ Download this model',
+  '从 Ollama 官方源下载到本机（免费）': 'Downloads from the official Ollama registry to your PC (free)',
+  '准备下载…': 'Preparing…',
+  '还没有安装或启动 Ollama？': 'Ollama not installed or not running?',
+  '下载安装 Ollama': 'Download & install Ollama',
+  '已安装，重新检测': 'Installed — re-check',
+  '点「下载安装 Ollama」会打开官网下载页（Windows 一键安装包）。装好后 Ollama 会自动在后台运行，再点「重新检测」即可。': 'Click "Download & install Ollama" to open the official download page (Windows installer). Ollama then runs in the background automatically — click "Re-check".',
+  '服务地址（默认不用改）': 'Server URL (usually no need to change)',
+  '老师的声音': 'Tutor voice',
+  '音色（Microsoft Edge 神经语音）': 'Voice (Microsoft Edge neural voices)',
+  '语速': 'Speech rate',
+  '句间停顿': 'Pause between sentences',
+  '两个句子之间的停顿时长。越小越连贯，建议 0.10–0.20 秒。': 'Silence between two sentences. Smaller = smoother; 0.10–0.20 s recommended.',
+  '自动朗读老师的回复': "Automatically read the tutor's replies",
+  '语音识别': 'Speech recognition',
+  'Whisper 模型': 'Whisper model',
+  '首次使用某个模型会自动下载。更改后会自动重新加载。': 'A model is downloaded the first time it is used. Changes reload the model right away.',
+  '纠错解释': 'Correction explanations',
+  '母语（老师解释错误时用的语言）': 'Native language (language used to explain mistakes)',
+  '老师指出你的错误时，「更正的表达」下面那行解释会用这个语言写（默认中文）。': 'When the tutor corrects you, the explanation line under “Corrected” is written in this language (default: Chinese).',
+  '识别设备': 'Recognition device',
+  '没有 NVIDIA 显卡的电脑会自动用 CPU 识别（慢一些但可用），不需要额外设置。': 'PCs without an NVIDIA GPU automatically use CPU recognition (slower but works) — no setup needed.',
+  '外观': 'Appearance',
+  '界面语言': 'Interface language',
+  '保存后界面立即切换语言': 'The interface switches right after saving',
+  '主题': 'Theme',
+  '浅色': 'Light',
+  '深色': 'Dark',
+  '取消': 'Cancel',
+  '保存设置': 'Save settings',
+  '新建自定义情景': 'New custom scenario',
+  '编辑自定义情景': 'Edit custom scenario',
+  '✨ AI 一键生成': '✨ AI quick generate',
+  '输入一句想法，自动填好下面的内容（也可以跳过，自己手填）': 'Type an idea and the fields below fill in automatically (or skip and fill them yourself)',
+  '✨ 生成': '✨ Generate',
+  '生成会使用当前配置的 AI（设置 → 对话引擎）；内置情景就是按这个格式写的。': 'Generation uses your configured AI (Settings → AI engine). Built-in scenarios follow the same format.',
+  '情景名称': 'Scenario name',
+  '侧栏里显示的名字': 'Name shown in the sidebar',
+  '图标': 'Icon',
+  '点一个 emoji，或直接在左边输入': 'Click an emoji, or type one in the box on the left',
+  '场景介绍': 'Description',
+  '显示在欢迎页，中文一句话': 'One line shown on the welcome screen',
+  '试试这样说': 'Try saying',
+  '学习者开口的第一句英语（可选）': "The learner's first line (optional)",
+  '老师的角色设定': 'Tutor role prompt',
+  '告诉 AI 它扮演谁、怎么聊（AI 生成会自动填英文）': 'Tells the AI who it plays and what to talk about (AI generate fills this in English)',
+  '保存情景': 'Save scenario',
+  // —— 属性（placeholder / title） ——
+  '切换浅色 / 深色': 'Toggle light / dark theme',
+  '最小化': 'Minimize',
+  '最大化 / 还原': 'Maximize / restore',
+  '关闭': 'Close',
+  '风格': 'Style',
+  '回答风格': 'Reply style',
+  '回答风格：老师说话的语气和用词（切换时自动换推荐音色）': 'Reply style: the tutor\'s tone and wording (switches to a matching voice)',
+  '我说': 'I speak',
+  'AI 回答': 'AI replies',
+  '我的语言': 'My language',
+  'AI 回答语言': 'AI reply language',
+  '我的语言：语音识别、「试试这样说」例句和提示都用它（我说的话）': 'My language: speech recognition, the “Try saying” line and hints all use it (what I speak)',
+  'AI 回答语言：老师回复、朗读音色和情景名用它的语言': 'AI reply language: the tutor replies, voice and scenario names use it',
+  '练习语言：切换后识别、朗读、对话都会用该语言': 'Practice language: recognition, voice and conversation all switch to it',
+  '练习语言': 'Practice language',
+  '朗读语速：拖动即时生效（对之后合成的语音生效）': 'Speech rate: applies immediately to the next synthesized audio',
+  '朗读语速': 'Speech rate',
+  '句间停顿：两个句子之间的停顿时长，拖动即时生效': 'Pause between sentences: drag to apply immediately',
+  '清空本局对话': 'Clear this conversation',
+  '输入英文句子，按 Enter 发送…': 'Type a sentence and press Enter…',
+  '发送': 'Send',
+  '点击录音（空格键）': 'Click to record (Space)',
+  '粘贴 API Key…': 'Paste API key…',
+  '选择或输入模型名': 'Pick or type a model name',
+  '例如：去银行开账户 / 和室友讨论周末计划 / 手机店修手机…': 'e.g. Open a bank account / Plan the weekend with a roommate / Get a phone repaired…',
+  '中文名，如：银行开户': 'Chinese name, e.g. 银行开户',
+  '英文名，如 Bank Account': 'English name, e.g. Bank Account',
+  '你扮演客户，老师扮演银行柜员。练习开户、问账户类型和手续费。': 'You play the customer; the tutor plays the bank clerk. Practice opening an account.',
+  // —— 动态短句 ——
+  '未设置模型': 'no model',
+  '编辑情景': 'Edit scenario',
+  '删除情景': 'Delete scenario',
+  '系统情景': 'System scenarios',
+  '自定义情景': 'Custom scenarios',
+  '还没有，点下面「＋ 新建自定义情景」创建一个': 'None yet — click "+ New custom scenario" below',
+  '更正的表达': 'Corrected',
+  '朗读': 'Read aloud',
+  '复制': 'Copy',
+  '已复制': 'Copied',
+  '复制失败': 'Copy failed',
+  '点击麦克风说话，再点一次结束 · 空格键也可以': 'Tap the mic to talk, tap again to stop — or press Space',
+  '点击麦克风开始说话': 'Tap the mic to start talking',
+  '我说过的话': 'What I said',
+  '翻译': 'Translate',
+  '翻译中…': 'Translating…',
+  '翻译成其他语言': 'Translate into another language',
+  '语音识别模型加载失败：': 'Speech recognition model failed to load: ',
+  '无法打开麦克风：': 'Cannot open the microphone: ',
+  '未知错误': 'unknown error',
+  '先输入一句场景想法，比如「去银行开户」': 'Type a scenario idea first, e.g. "Open a bank account"',
+  '生成中…': 'Generating…',
+  '已生成，检查/修改后点「保存情景」': 'Generated — review/edit, then click "Save scenario"',
+  '生成失败，请再试一次或手动填写': 'Generation failed. Try again or fill in manually.',
+  '请填写情景名称': 'Please enter a scenario name',
+  '已保存': 'Saved',
+  '已保存，开始练习吧': "Saved — let's practice!",
+  '已删除': 'Deleted',
+  '正在录音，请先结束录音': 'Recording — stop the recording first',
+  '正在录音，请先结束录音再切换情景': 'Recording — stop the recording before switching scenarios',
+  '老师正在回复中，稍等一下': 'The tutor is still replying — wait a moment',
+  '老师正在回复中，稍等一下再切换': 'The tutor is still replying — wait a moment before switching',
+  '正在录音，请先结束录音再切换': 'Recording — stop the recording before switching',
+  '设置已保存': 'Settings saved',
+  '连接 Ollama…': 'Connecting to Ollama…',
+  '无法开始下载': 'Cannot start the download',
+  '下载完成 ✓  已安装，可点击选用': 'Download complete ✓  installed, click to use',
+  '获取模型信息…': 'Fetching model info…',
+  '下载收尾中…': 'Finishing download…',
+  '校验文件完整性…': 'Verifying files…',
+  '写入模型…': 'Writing model…',
+  '清理旧文件…': 'Cleaning up old files…',
+  '下载中…': 'Downloading…',
+  '还没有安装任何模型。在下面输入名称（推荐 qwen2.5:3b），点「下载该模型」即可。': 'No models installed yet. Type a name below (qwen2.5:3b recommended) and click "Download this model".',
+  '先在「模型名称」里填一个模型，比如 qwen2.5:3b': 'Type a model name first, e.g. qwen2.5:3b',
+};
+function uiLang(){ return CFG.ui_lang === 'en' ? 'en' : 'zh'; }
+function isEn(){ return uiLang() === 'en'; }
+function t(s){ return isEn() ? (EN[s] !== undefined ? EN[s] : s) : s; }
+// 英文界面下，把静态 HTML 里的中文文本/占位符/提示替换成英文
+function localizeStaticDom(){
+  if (!isEn()) return;
+  const skipTag = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'OPTION']);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  let n; while ((n = walker.nextNode())) nodes.push(n);
+  for (const node of nodes){
+    const el = node.parentElement;
+    if (!el || skipTag.has(el.tagName)) continue;
+    const raw = node.nodeValue;
+    const key = raw.trim();
+    if (key && Object.prototype.hasOwnProperty.call(EN, key)) node.nodeValue = raw.replace(key, EN[key]);
+  }
+  document.querySelectorAll('*').forEach(el => {
+    if (skipTag.has(el.tagName)) return;
+    for (const a of ['placeholder', 'title', 'aria-label']){
+      const v = el.getAttribute(a);
+      if (v && Object.prototype.hasOwnProperty.call(EN, v)) el.setAttribute(a, EN[v]);
+    }
+  });
+}
+// 元数据取值（随界面语言切换）
+function langLabel(l){ return isEn() ? (l.en_name || l.name) : (l.name + ' · ' + l.native); }
+function langSay(l){ return isEn() ? (l.en_name || 'English') : (l.say || '英语'); }
+function provName(p){ return isEn() ? (p.name_en || p.name) : p.name; }
+function provSub(p){ return isEn() ? (p.sub_en || p.sub || '') : (p.sub || ''); }
+function provNote(p){ return isEn() ? (p.note_en || '') : (p.note || ''); }
+function isCustomScenario(sc){ return CUSTOM.some(c => c.id === sc.id); }
+// 内置情景在当前练习语言下的主名称：中文界面看中文名、英文界面看英文名；其它语种用翻译名（SCNAMES）
+function practiceScName(sc){
+  const lang = CFG.language || 'en';
+  if (lang === 'en' || lang === 'zh' || lang === 'yue') return isEn() ? (sc.en || sc.name) : sc.name;
+  return SCNAMES[sc.id] || (isEn() ? (sc.en || sc.name) : sc.name);
+}
+function scName(sc){
+  if (isCustomScenario(sc)) return isEn() ? (sc.en || sc.name) : sc.name;
+  return practiceScName(sc);
+}
+// 侧栏/卡片里的小字：英文界面用英文简介（不出现中文）；中文界面给「另一语言的名字」做参照
+function scSub(sc){
+  if (isCustomScenario(sc)) return isEn() ? '' : (sc.en || '');
+  if (isEn()) return sc.desc_en || sc.desc || '';
+  const lang = CFG.language || 'en';
+  if (lang === 'zh' || lang === 'yue' || lang === 'en') return sc.en || '';
+  return sc.name || '';
+}
+function scDesc(sc){ return isEn() ? (sc.desc_en || sc.desc || '') : (sc.desc || ''); }
+function voiceTag(v){ return isEn() ? (v.tag_en || v.tag) : v.tag; }
+function whisperTag(w){ return isEn() ? (w.tag_en || w.tag) : w.tag; }
+
+let CFG = {};
+let SCENARIOS = [], CUSTOM = [], VOICES = [], WHISPER_SIZES = [];
+let LANGUAGES = [];                 // 语言列表（含各语言音色）
+let STYLES = [];                    // 回答风格列表（语气 + 推荐音色）
+let OPENERS = {};                   // 当前语言下内置情景的本地化开场白 {情景id: 文本}
+let SCNAMES = {};                   // 当前练习语言下内置情景的翻译名 {情景id: 文本}
+let scEditing = null;               // 正在编辑的自定义情景 id（null = 新建）
+let pendingDeleteId = null, pendingDeleteTimer = null;
+function allScenarios(){ return SCENARIOS.concat(CUSTOM); }
+function findScenario(id){ return allScenarios().find(s => s.id === id) || SCENARIOS[0]; }
+function currentLang(){
+  return LANGUAGES.find(l => l.id === (CFG.language || 'en')) || LANGUAGES[0] ||
+    { id: 'en', name: '英语', native: 'English', say: '英语', voices: [] };
+}
+function userLang(){
+  return LANGUAGES.find(l => l.id === (CFG.user_lang || CFG.language || 'en')) || currentLang();
+}
+function voicesForLang(id){
+  const l = LANGUAGES.find(x => x.id === id);
+  return (l && l.voices) || [];
+}
+function scenarioOpener(sc){
+  if (!sc) return '';
+  // 自定义情景用用户写的；内置情景用当前语言的翻译版（没有则回退英文原句）
+  if (CUSTOM.some(c => c.id === sc.id)) return sc.opener || '';
+  return OPENERS[sc.id] || sc.opener || '';
+}
+let PROVIDERS = [];
+let draft = null;                   // 设置弹窗里的临时草稿，点「保存」才写回 CFG
+let selProvider = 'deepseek';
+let ollamaCheckSeq = 0, pulling = false;
+let speedSaveTimer = null, gapSaveTimer = null;
+let currentScenario = '0';
+let state = 'idle';                 // idle | recording | transcribing | thinking | speaking
+let modelInfo = { state: 'loading', size: '', device: '' };
+let streaming = null;               // { el, bubble, text }
+let audioCtx = null, audioSources = [], audioEndTime = 0, audioPending = 0, audioGeneration = 0, ttsExpected = false;
+let fallbackAudio = null, fallbackQueue = [];
+let recT0 = 0, recTimer = null;
+let segTheme = 'light';
+let segUiLang = 'zh';
+let booted = false;
+
+/* ---------- 工具 ---------- */
+async function api(name, ...args){
+  return await window.pywebview.api[name](...args);
+}
+function toast(text, kind='info'){
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = text;
+  $('toasts').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .3s, transform .3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-6px)';
+    setTimeout(() => el.remove(), 320);
+  }, 3200);
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  return Math.floor(sec/60) + ':' + String(sec%60).padStart(2, '0');
+}
+function b64ToBlob(b64, type){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type});
+}
+
+/* ---------- 主题 ---------- */
+function applyTheme(t){
+  CFG.theme = t;
+  document.documentElement.dataset.theme = t;
+  $('themeBtn').innerHTML = t === 'dark' ? ICON.sun : ICON.moon;
+}
+
+/* ---------- 状态 ---------- */
+function updateStatusUI(){
+  const row = $('statusRow');
+  const mic = $('micBtn');
+  row.classList.toggle('rec', state === 'recording');
+  row.classList.toggle('busy', state === 'transcribing' || state === 'thinking');
+  row.classList.toggle('speak', state === 'speaking');
+  $('wave').classList.toggle('show', state === 'recording');
+  mic.classList.toggle('recording', state === 'recording');
+  mic.disabled = (state === 'transcribing' || state === 'thinking');
+  const vmic = document.getElementById('vsMicBtn');
+  if (vmic){
+    vmic.classList.toggle('recording', state === 'recording');
+    vmic.disabled = mic.disabled;
+  }
+  document.body.dataset.state = state;
+  const _lang = userLang();
+  const _say = langSay(_lang);
+  let txt = '';
+  if (state === 'idle'){
+    if (modelInfo.state === 'loading') txt = isEn()
+      ? 'Ready · loading speech recognition model (' + (modelInfo.size || CFG.whisper_size || '') + ')…'
+      : '就绪 · 语音识别模型（' + (modelInfo.size || CFG.whisper_size || '') + '）加载中…';
+    else if (modelInfo.state === 'error') txt = isEn()
+      ? 'Ready · speech recognition model failed to load (pick another in Settings)'
+      : '就绪 · 语音识别模型加载失败，可在「设置」里换一个模型';
+    else txt = isEn()
+      ? 'Ready · click the mic or press Space to speak ' + _say
+      : '就绪 · 点击麦克风或按空格开始说' + (_lang.say || '英语');
+  }
+  else if (state === 'recording') txt = isEn()
+    ? 'Listening… ' + fmtTime((Date.now() - recT0) / 1000) + ' · tap again to stop'
+    : '正在聆听… ' + fmtTime((Date.now() - recT0) / 1000) + ' · 再点一次结束';
+  else if (state === 'transcribing') txt = isEn() ? 'Transcribing your speech…' : '正在识别你的语音…';
+  else if (state === 'thinking') txt = isEn() ? 'Tutor is thinking…' : '老师正在思考…';
+  else if (state === 'speaking') txt = isEn() ? 'Reading the reply aloud…' : '正在朗读老师回复…';
+  $('statusText').textContent = txt;
+  const vs = document.getElementById('vsStatus');
+  if (vs) vs.textContent = txt;
+}
+function setState(s){
+  state = s;
+  updateStatusUI();
+}
+
+/* ---------- 服务商工具 ---------- */
+function providerById(id){
+  return PROVIDERS.find(p => p.id === id) || PROVIDERS[0] || { id: 'deepseek', name: 'DeepSeek', short: 'DeepSeek', kind: 'openai', models: [] };
+}
+function currentModelName(cfg){
+  cfg = cfg || CFG;
+  const p = providerById(cfg.provider);
+  if (p.kind === 'ollama') return cfg.ollama_model || '';
+  const m = (cfg.provider_models || {})[p.id];
+  return m || (p.models && p.models[0]) || '';
+}
+function fmtRate(v){ v = parseInt(v, 10) || 0; return (v >= 0 ? '+' : '') + v + '%'; }
+function fmtGap(v){ v = parseFloat(v); return (isNaN(v) ? 0.16 : v).toFixed(2) + 's'; }
+function syncSpeedUI(){
+  const r = parseInt(CFG.rate, 10);
+  const rate = isNaN(r) ? 15 : r;
+  $('speedRange').value = rate;
+  $('speedVal').textContent = fmtRate(rate);
+  $('fRate').value = rate;
+  $('fRateVal').textContent = fmtRate(rate);
+  const g = parseFloat(CFG.sentence_gap);
+  const gap = isNaN(g) ? 0.16 : g;
+  $('gapRange').value = gap;
+  $('gapVal').textContent = fmtGap(gap);
+  $('fGap').value = gap;
+  $('fGapVal').textContent = fmtGap(gap);
+}
+
+/* ---------- 侧栏 / 顶部 / 欢迎页 ---------- */
+function updateEngineCard(){
+  const p = providerById(CFG.provider);
+  $('engineName').textContent = (p.short || p.name) + ' · ' + (currentModelName() || t('未设置模型'));
+  const mi = $('modelInfo');
+  if (modelInfo.state === 'loading') mi.textContent = 'Whisper ' + (modelInfo.size || CFG.whisper_size) + (isEn() ? ' · loading…' : ' · 加载中…');
+  else if (modelInfo.state === 'ready') mi.textContent = 'Whisper ' + modelInfo.size + ' · ' + modelInfo.device + (isEn() ? '' : (modelInfo.device === 'GPU' ? ' 加速' : ''));
+  else mi.textContent = isEn() ? 'Whisper · failed to load' : 'Whisper · 加载失败';
+}
+function renderSidebar(){
+  const nav = $('scenarioList');
+  const ordered = SCENARIOS.filter(s => s.voice_only).concat(SCENARIOS.filter(s => !s.voice_only));   // 语音自由对话排第一位
+  const builtinHtml = ordered.map(sc => `
+    <button class="sc-item ${sc.id === currentScenario ? 'active' : ''}" data-id="${sc.id}" title="${esc(scName(sc) + (scSub(sc) ? ' — ' + scSub(sc) : ''))}">
+      <span class="sc-ico" style="background:${sc.tint}">${sc.icon}</span>
+      <span><div class="sc-name">${esc(scName(sc))}</div><div class="sc-en">${esc(scSub(sc))}</div></span>
+    </button>`).join('');
+  const customHtml = CUSTOM.map(sc => `
+    <div class="sc-row">
+      <button class="sc-item ${sc.id === currentScenario ? 'active' : ''}" data-id="${esc(sc.id)}" title="${esc(scName(sc) + (scSub(sc) ? ' — ' + scSub(sc) : ''))}">
+        <span class="sc-ico" style="background:${sc.tint || 'var(--accent-soft)'}">${sc.icon}</span>
+        <span><div class="sc-name">${esc(scName(sc))}</div><div class="sc-en">${esc(scSub(sc) || 'Custom')}</div></span>
+      </button>
+      <span class="sc-acts">
+        <button class="sc-act" data-act="edit" data-id="${esc(sc.id)}" title="${t('编辑情景')}">${ICON.edit}</button>
+        <button class="sc-act" data-act="del" data-id="${esc(sc.id)}" title="${t('删除情景')}">${ICON.trash}</button>
+      </span>
+    </div>`).join('');
+  nav.innerHTML = `
+    <div class="side-label">${t('系统情景')}</div>
+    ${builtinHtml}
+    <div class="side-label sc-label-2">${t('自定义情景')}</div>
+    ${customHtml || `<div class="sc-empty">${t('还没有，点下面「＋ 新建自定义情景」创建一个')}</div>`}`;
+  nav.querySelectorAll('.sc-item').forEach(b => b.onclick = () => chooseScenario(b.dataset.id));
+  nav.querySelectorAll('.sc-act').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const id = b.dataset.id;
+    if (b.dataset.act === 'edit') openScenarioModal(findScenario(id));
+    else onDeleteScenarioClick(b, id);
+  });
+}
+function renderHeader(){
+  const sc = findScenario(currentScenario);
+  $('hIcon').textContent = sc.icon;
+  $('hIcon').style.background = sc.tint || 'var(--accent-soft)';
+  const isCustom = isCustomScenario(sc);
+  $('hTitle').textContent = scName(sc);
+  if (isEn()){
+    if (sc.id === '0') $('hSub').textContent = 'Free Talk · chat about anything';
+    else if (isCustom) $('hSub').textContent = 'Custom scenario';
+    else $('hSub').textContent = (sc.en || '') + ' · role-play';
+  } else {
+    $('hSub').textContent = (sc.en || '') + (sc.id === '0' ? ' · 随便聊聊' : (isCustom ? ' · 自定义情景' : ' · 情景模拟'));
+  }
+  applyVoiceOnlyUI();
+}
+function renderWelcome(){
+  const sc = findScenario(currentScenario);
+  const isFree = sc.id === '0';
+  const w = $('welcome');
+  const quick = SCENARIOS.filter(s => s.id !== '0' && !s.voice_only).slice(0, 4);   // 默认页只展示 4 个示例，全部情景在左侧列表
+  const lang = userLang();
+  const opener = scenarioOpener(sc);
+  const say = langSay(lang);
+  let html = '';
+  if (isFree){
+    const title = isEn() ? `Hi! Ready to practice speaking ${esc(say)}?`
+                         : `Hi，准备好开口说${esc(say)}了吗？`;
+    const sub = isEn()
+      ? `Pick a scenario, or just chat freely. Tap the mic and speak ${esc(say)} — your tutor replies naturally, corrects your mistakes, and reads the reply aloud.`
+      : `选一个情景，或者直接自由对话。点击下方麦克风说${esc(say)}，老师会自然回应你、纠正你的表达，并用地道发音朗读。`;
+    const chips = isEn()
+      ? '<span>🗣 Local speech recognition</span><span>✍️ Smart grammar correction</span><span>🔊 Microsoft neural voice</span>'
+      : '<span>🗣 本地语音识别</span><span>✍️ 智能语法纠错</span><span>🔊 微软神经语音朗读</span>';
+    html = `
+      <div class="orb" style="background:var(--accent-soft)">💬</div>
+      <h2>${title}</h2>
+      <p class="welcome-sub">${sub}</p>
+      <div class="feature-chips">${chips}</div>
+      ${opener ? `<div class="try-say"><span>${t('试试这样说')}</span><button class="opener-chip">${esc(opener)}</button></div>` : ''}
+      <div class="quick-title">${isEn() ? 'Pick a scenario to start' : '选一个情景开始'}</div>
+      <div class="quick-grid">${quick.map(s => `
+        <button class="quick-card" data-id="${esc(s.id)}">
+          <span class="quick-ico" style="background:${s.tint || 'var(--accent-soft)'}">${s.icon}</span>
+          <span class="quick-name">${esc(scName(s))}</span>
+          <span class="quick-en">${esc(scSub(s) || '')}</span>
+        </button>`).join('')}</div>
+      <div class="quick-more">${isEn() ? 'More scenarios are in the sidebar on the left' : '更多情景在左侧列表里'}</div>`;
+  } else {
+    html = `
+      <div class="orb" style="background:${sc.tint || 'var(--accent-soft)'}">${sc.icon}</div>
+      <h2>${esc(scName(sc))}</h2>
+      <p class="welcome-sub">${esc(scDesc(sc))}</p>
+      ${opener ? `<div class="try-say"><span>${t('试试这样说')}</span><button class="opener-chip">${esc(opener)}</button></div>` : ''}
+      <p class="welcome-tip">${isEn() ? 'Tap the mic below and say this — or just type it.' : '点击下方麦克风说出这句话，或者直接打字发送。'}</p>`;
+  }
+  w.innerHTML = html;
+  w.querySelectorAll('.quick-card').forEach(b => b.onclick = () => chooseScenario(b.dataset.id));
+  const op = w.querySelector('.opener-chip');
+  if (op && opener) op.onclick = () => sendText(opener);
+}
+
+/* ---------- 练习语言切换 ---------- */
+// 「语音自由对话」情景（sc.voice_only）→ 切换为纯语音界面（不显示文字）
+function applyVoiceOnlyUI(){
+  const sc = findScenario(currentScenario);
+  document.body.classList.toggle('voiconly', !!(sc && sc.voice_only));
+  updateStatusUI();
+}
+function syncLangUI(){
+  const u = $('userLangSel'), a = $('aiLangSel');
+  if (!u || !a) return;
+  const opts = LANGUAGES.map(l => `<option value="${esc(l.id)}">${esc(langLabel(l))}</option>`).join('');
+  u.innerHTML = opts;
+  a.innerHTML = opts;
+  u.value = CFG.user_lang || CFG.language || 'en';
+  a.value = CFG.language || 'en';
+  const inp = $('textInput');
+  if (inp) inp.placeholder = isEn()
+    ? 'Type in ' + langSay(userLang()) + ' and press Enter…'
+    : '输入' + (userLang().say || '英语') + '句子，按 Enter 发送…';
+  const ss = $('styleSel');
+  if (ss){
+    ss.innerHTML = STYLES.map(st => `<option value="${esc(st.id)}">${st.icon || ''} ${esc(isEn() ? (st.en || st.name) : st.name)}</option>`).join('');
+    ss.value = CFG.style || 'casual';
+  }
+}
+async function onStyleChange(){
+  const r = JSON.parse(await api('set_style', $('styleSel').value));
+  if (!r.ok){ syncLangUI(); return; }
+  CFG = r.config;
+  syncLangUI();
+  const st = STYLES.find(x => x.id === CFG.style) || {};
+  const parts = [(st.icon || '') + ' ' + (isEn() ? (st.en || st.name || '') : (st.name || ''))];
+  if (r.voice_changed && r.voice_name) parts.push(isEn() ? ('voice: ' + r.voice_name) : ('推荐音色：' + r.voice_name));
+  toast((isEn() ? 'Style: ' : '风格：') + parts.join(' · '), 'ok');
+}
+async function applyLanguageChange(){
+  if (state === 'recording'){ toast(t('正在录音，请先结束录音'), 'warn'); syncLangUI(); return; }
+  if (isBusy()){ toast(t('老师正在回复中，稍等一下再切换'), 'warn'); syncLangUI(); return; }
+  stopAudio();
+  const r = JSON.parse(await api('set_languages', $('userLangSel').value, $('aiLangSel').value));
+  if (!r.ok){ syncLangUI(); return; }
+  CFG = r.config;
+  OPENERS = {};
+  SCNAMES = {};
+  setState('idle');
+  syncLangUI();
+  renderSidebar();
+  renderHeader();
+  renderWelcome();
+  renderConversation(r.messages || []);
+  updateEngineCard();
+  const ul = userLang(), al = currentLang();
+  toast(isEn()
+    ? ('Switched — I speak ' + langSay(ul) + ' · AI replies in ' + langSay(al))
+    : ('已切换：我说' + (ul.say || ul.name) + ' · AI 回答' + (al.say || al.name)), 'ok');
+  loadOpeners();
+}
+async function loadOpeners(){
+  try {
+    const r = JSON.parse(await api('get_openers'));
+    if (r.ok && r.openers) OPENERS = r.openers;
+  } catch(e){}
+  try {
+    const r2 = JSON.parse(await api('get_scenario_i18n'));
+    if (r2.ok && r2.names) SCNAMES = r2.names;
+  } catch(e){}
+  renderSidebar();
+  renderHeader();
+  if ($('welcome').classList.contains('show')) renderWelcome();
+}
+
+/* ---------- 自定义情景弹窗 ---------- */
+function openScenarioModal(sc){
+  scEditing = sc ? sc.id : null;
+  $('scModalTitle').textContent = sc ? t('编辑自定义情景') : t('新建自定义情景');
+  $('scIdea').value = '';
+  $('scName').value = sc ? sc.name : '';
+  $('scEn').value = sc ? (sc.en || '') : '';
+  $('scIcon').value = sc ? sc.icon : '💬';
+  $('scDesc').value = sc ? (sc.desc || '') : '';
+  $('scOpener').value = sc ? (sc.opener || '') : '';
+  $('scRole').value = sc ? (sc.role || '') : '';
+  renderEmojiPalette();
+  $('scGenBtn').disabled = false;
+  $('scGenBtn').textContent = t('✨ 生成');
+  $('scModal').classList.add('show');
+  setTimeout(() => $('scIdea').focus(), 50);
+}
+function closeScenarioModal(){
+  $('scModal').classList.remove('show');
+}
+function renderEmojiPalette(){
+  const pal = $('scEmojiPalette');
+  if (pal.dataset.ready) return;
+  pal.dataset.ready = '1';
+  pal.innerHTML = EMOJI_LIST.map(e => `<button type="button" class="emoji-btn">${e}</button>`).join('');
+  pal.querySelectorAll('.emoji-btn').forEach(b => b.onclick = () => { $('scIcon').value = b.textContent; });
+}
+async function generateScenarioFromIdea(){
+  const idea = $('scIdea').value.trim();
+  if (!idea){ toast(t('先输入一句场景想法，比如「去银行开户」'), 'warn'); return; }
+  const btn = $('scGenBtn');
+  btn.disabled = true;
+  btn.textContent = t('生成中…');
+  try {
+    const r = JSON.parse(await api('generate_scenario', idea));
+    if (r.ok && r.scenario){
+      const s = r.scenario;
+      $('scName').value = s.name || '';
+      $('scEn').value = s.en || '';
+      $('scIcon').value = s.icon || '💬';
+      $('scDesc').value = s.desc || '';
+      $('scOpener').value = s.opener || '';
+      $('scRole').value = s.role || '';
+      toast(t('已生成，检查/修改后点「保存情景」'), 'ok');
+    } else {
+      toast(r.error || t('生成失败，请再试一次或手动填写'), 'error');
+    }
+  } catch(e){ toast((isEn() ? 'Generation failed: ' : '生成失败：') + e, 'error'); }
+  btn.disabled = false;
+  btn.textContent = t('✨ 生成');
+}
+async function saveScenario(){
+  const name = $('scName').value.trim();
+  if (!name){ toast(t('请填写情景名称'), 'warn'); $('scName').focus(); return; }
+  const payload = {
+    id: scEditing || undefined,
+    name,
+    en: $('scEn').value.trim(),
+    icon: $('scIcon').value.trim() || '💬',
+    desc: $('scDesc').value.trim(),
+    opener: $('scOpener').value.trim(),
+    role: $('scRole').value.trim(),
+  };
+  const wasEditing = scEditing;
+  const r = JSON.parse(await api('save_custom_scenario', JSON.stringify(payload)));
+  if (!r.ok){ toast(r.error || t('保存失败'), 'error'); return; }
+  CUSTOM = r.custom_scenarios || [];
+  closeScenarioModal();
+  renderSidebar();
+  if (wasEditing){
+    renderHeader();
+    renderWelcome();
+    toast(t('已保存'), 'ok');
+  } else if (r.id){
+    toast(t('已保存，开始练习吧'), 'ok');
+    chooseScenario(r.id);
+  }
+}
+function onDeleteScenarioClick(btn, id){
+  if (pendingDeleteId !== id){
+    pendingDeleteId = id;
+    clearTimeout(pendingDeleteTimer);
+    document.querySelectorAll('.sc-act.armed').forEach(b => b.classList.remove('armed'));
+    btn.classList.add('armed');
+    toast(isEn() ? ('Click again to delete "' + scName(findScenario(id)) + '"') : ('再点一次确认删除「' + findScenario(id).name + '」'), 'warn');
+    pendingDeleteTimer = setTimeout(() => {
+      pendingDeleteId = null;
+      document.querySelectorAll('.sc-act.armed').forEach(b => b.classList.remove('armed'));
+    }, 2500);
+    return;
+  }
+  pendingDeleteId = null;
+  clearTimeout(pendingDeleteTimer);
+  doDeleteScenario(id);
+}
+async function doDeleteScenario(id){
+  const r = JSON.parse(await api('delete_custom_scenario', id));
+  if (!r.ok){ toast(r.error || (isEn() ? 'Delete failed' : '删除失败'), 'error'); return; }
+  CUSTOM = r.custom_scenarios || [];
+  renderSidebar();
+  renderHeader();
+  renderWelcome();
+  if (r.switched){
+    currentScenario = r.scenario || '0';
+    renderConversation(r.messages || []);
+    setState('idle');
+  }
+  toast(t('已删除'), 'ok');
+}
+function showWelcome(){
+  $('welcome').classList.add('show');
+}
+function hideWelcome(){
+  $('welcome').classList.remove('show');
+}
+function isBusy(){
+  return state === 'transcribing' || state === 'thinking';
+}
+async function chooseScenario(id){
+  if (id === currentScenario) return;
+  if (state === 'recording'){ toast(t('正在录音，请先结束录音再切换情景'), 'warn'); return; }
+  if (isBusy()){ toast(t('老师正在回复中，稍等一下再切换'), 'warn'); return; }
+  stopAudio();
+  const r = JSON.parse(await api('select_scenario', String(id)));
+  currentScenario = r.scenario || String(id);
+  renderSidebar();
+  renderHeader();
+  renderWelcome();
+  renderConversation(r.messages || []);
+  setState('idle');
+}
+
+/* ---------- 消息渲染 ---------- */
+function parseReply(text){
+  const lines = String(text || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const lang = currentLang();
+  const cjkTarget = !!lang.cjk;   // 目标语本身可能是中文/日文（回复里有汉字是正常的）
+  let fix = '', note = '', reply = [];
+  for (const ln of lines){
+    if (/^fix\s*[:：]/i.test(ln)) fix = ln.replace(/^fix\s*[:：]\s*/i, '');
+    else if (/^note\s*[:：]/i.test(ln)) note += (note ? ' ' : '') + ln.replace(/^note\s*[:：]\s*/i, '');
+    else if (!cjkTarget && /[\u4e00-\u9fff]/.test(ln)) note += (note ? ' ' : '') + ln;
+    else reply.push(ln);
+  }
+  return { fix, note, reply: reply.join(' ') };
+}
+function buildReplyHtml(text, isStreaming){
+  const p = parseReply(text);
+  let html = '';
+  if (p.fix) html += `<div class="fix"><div class="fix-head">${ICON.check} ${t('更正的表达')}</div><div class="fix-text">${esc(p.fix)}</div></div>`;
+  if (p.reply) html += `<div class="reply">${esc(p.reply)}</div>`;
+  if (p.note) html += `<div class="note"><span class="note-icon">💡</span><span>${esc(p.note)}</span></div>`;
+  if (!html) html = '<span class="typing"><i></i><i></i><i></i></span>';
+  else if (isStreaming) html += '<span class="cursor"></span>';
+  return html;
+}
+function scrollBottom(force){
+  const sc = $('chatScroll');
+  const near = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 180;
+  if (near || force) sc.scrollTop = sc.scrollHeight;
+}
+function addUserMessage(text){
+  hideWelcome();
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = '<div class="bubble"></div>';
+  el.querySelector('.bubble').textContent = text;
+  $('chat').appendChild(el);
+  appendUserLog(text);
+  scrollBottom(true);
+}
+// 语音自由对话：左下角显示「我说过的话」历史记录
+function appendUserLog(text){
+  const box = document.getElementById('vsUserLog'), list = document.getElementById('vsUserLogList'), body = document.getElementById('vsUserLogBody');
+  if (!box || !list || !body) return;
+  const item = document.createElement('div');
+  item.className = 'vs-userlog-item';
+  item.textContent = text;
+  list.appendChild(item);
+  while (list.children.length > 60) list.removeChild(list.firstChild);
+  box.classList.remove('hidden');
+  body.scrollTop = body.scrollHeight;
+  // 下一帧等新条目完成布局后再滚一次到底，并刷新边缘淡化状态
+  requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; updateUserLogFade(); });
+}
+function clearUserLog(){
+  const box = document.getElementById('vsUserLog'), list = document.getElementById('vsUserLogList'), body = document.getElementById('vsUserLogBody');
+  if (!box || !list) return;
+  list.innerHTML = '';
+  box.classList.add('hidden');
+  if (body){ body.scrollTop = 0; body.classList.remove('fade-top', 'fade-bottom'); }
+}
+// 历史记录滚动时：被裁掉的边缘做渐变淡化（滚到顶/底时对应边不再淡化）
+function updateUserLogFade(){
+  const body = document.getElementById('vsUserLogBody');
+  if (!body) return;
+  const top = body.scrollTop > 2;
+  const bottom = body.scrollTop + body.clientHeight < body.scrollHeight - 2;
+  body.classList.toggle('fade-top', top);
+  body.classList.toggle('fade-bottom', bottom);
+}
+function startAssistant(){
+  hideWelcome();
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.innerHTML = `<div class="avatar">${ICON.spark}</div><div class="content"><div class="bubble empty"></div></div>`;
+  $('chat').appendChild(el);
+  streaming = { el, bubble: el.querySelector('.bubble'), text: '' };
+  streaming.bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  scrollBottom(true);
+}
+function deltaAssistant(d){
+  if (!streaming) return;
+  streaming.text += d;
+  streaming.bubble.classList.remove('empty');
+  streaming.bubble.innerHTML = buildReplyHtml(streaming.text, true);
+  scrollBottom();
+}
+function doneAssistant(ev){
+  ttsExpected = ttsExpected && CFG.autoplay;
+  if (!streaming) return;
+  const cur = streaming;
+  streaming = null;
+  if (ev.error && !ev.text){ cur.el.remove(); return; }
+  const fullText = ev.text || cur.text;
+  cur.bubble.classList.remove('empty');
+  cur.bubble.innerHTML = buildReplyHtml(fullText, false);
+  addMsgActions(cur.el.querySelector('.content'), fullText);
+  updateVoiceCorrection(fullText);
+  if (state === 'thinking' && !CFG.autoplay) setState('idle');
+  scrollBottom();
+}
+function clearMessages(){
+  $('chat').innerHTML = '';
+  streaming = null;
+  showWelcome();
+  updateVoiceCorrection('');
+  clearUserLog();
+}
+// 纯语音模式：把回复里的「更正的表达 / 中文解释」用文字显示在语音屏下方（正常回复文字仍不显示）
+function updateVoiceCorrection(text){
+  const box = $('vsCorrection');
+  if (!box) return;
+  const p = parseReply(text || '');
+  if (!p.fix){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.querySelector('.vs-fix-label').textContent = '✓ ' + t('更正的表达');
+  box.querySelector('.vs-fix-text').textContent = p.fix;
+  const note = box.querySelector('.vs-note');
+  if (p.note){ note.classList.remove('hidden'); note.textContent = '💡 ' + p.note; }
+  else note.classList.add('hidden');
+}
+function addMsgActions(contentEl, fullText){
+  const actions = document.createElement('div');
+  actions.className = 'msg-actions';
+  actions.innerHTML = `<button class="act" data-act="replay">${ICON.speaker}<span>${t('朗读')}</span></button><button class="act" data-act="copy">${ICON.copy}<span>${t('复制')}</span></button>`;
+  actions.querySelector('[data-act=replay]').onclick = () => replayText(fullText);
+  actions.querySelector('[data-act=copy]').onclick = () => copyText(fullText);
+  // 翻译：下拉选目标语言 → 在回复下方显示译文
+  const sel = document.createElement('select');
+  sel.className = 'act-sel';
+  sel.title = t('翻译成其他语言');
+  sel.innerHTML = `<option value="" disabled selected>🌐 ${t('翻译')}</option>`
+    + LANGUAGES.map(l => `<option value="${esc(l.id)}">${esc(langLabel(l))}</option>`).join('');
+  sel.onchange = () => { const lid = sel.value; sel.value = ''; translateMessage(contentEl, fullText, lid); };
+  actions.appendChild(sel);
+  contentEl.appendChild(actions);
+}
+async function translateMessage(contentEl, text, langId){
+  let box = contentEl.querySelector('.translation');
+  if (!box){
+    box = document.createElement('div');
+    box.className = 'translation';
+    box.innerHTML = `<div class="tr-head"><span class="tr-label"></span><button type="button" class="tr-close">✕</button></div><div class="tr-text"></div>`;
+    box.querySelector('.tr-close').onclick = () => box.remove();
+    contentEl.appendChild(box);
+  }
+  const lang = LANGUAGES.find(l => l.id === langId);
+  box.querySelector('.tr-label').textContent = (isEn() ? 'Translation · ' : '翻译 · ')
+    + (lang ? (isEn() ? (lang.en_name || lang.name) : lang.name) : '');
+  const txt = box.querySelector('.tr-text');
+  txt.textContent = t('翻译中…');
+  scrollBottom();
+  try {
+    const r = JSON.parse(await api('translate_text', text, langId));
+    txt.textContent = r.ok ? r.translation : ((isEn() ? 'Translation failed: ' : '翻译失败：') + (r.error || ''));
+  } catch(e){
+    txt.textContent = (isEn() ? 'Translation failed: ' : '翻译失败：') + e;
+  }
+  scrollBottom();
+}
+// 渲染一份已保存的对话（[{role, content}]）：用户气泡 + 老师气泡（带朗读/复制按钮）
+function renderConversation(messages){
+  clearMessages();
+  if (!messages || !messages.length) return;
+  hideWelcome();
+  for (const m of messages){
+    if (m.role === 'user'){
+      addUserMessage(m.content);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'msg ai';
+      el.innerHTML = `<div class="avatar">${ICON.spark}</div><div class="content"><div class="bubble"></div></div>`;
+      el.querySelector('.bubble').innerHTML = buildReplyHtml(m.content, false);
+      addMsgActions(el.querySelector('.content'), m.content);
+      $('chat').appendChild(el);
+    }
+  }
+  const lastAi = [...messages].reverse().find(m => m.role === 'assistant');
+  updateVoiceCorrection(lastAi ? lastAi.content : '');
+  scrollBottom(true);
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); toast(t('已复制'), 'ok'); return; } catch(e){}
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(t('已复制'), 'ok'); } catch(_){ toast(t('复制失败'), 'error'); }
+  ta.remove();
+}
+async function replayText(text){
+  stopAudio();
+  setState('speaking');
+  await api('replay', text);
+}
+
+/* ---------- 音频播放（Web Audio：裁剪首尾静音 + 句间可控短停顿） ---------- */
+// 句间停顿（秒）：可在右上角 / 设置里调，默认 0.16s（实际静音 ≈ 停顿 + 0.045s 尾音 + 0.015s 起音）
+function gapSec(){
+  const v = parseFloat(CFG.sentence_gap);
+  return isNaN(v) ? 0.16 : Math.max(0.03, Math.min(0.8, v));
+}
+function b64ToBytes(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function ensureAudioCtx(){
+  if (!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+// 裁掉 TTS 音频首尾的静音（各留一点余量，防止切到辅音尾音），避免句间出现人为的长停顿
+function trimSilence(ctx, buf){
+  const sr = buf.sampleRate;
+  const nCh = buf.numberOfChannels;
+  const n = buf.length;
+  const data = buf.getChannelData(0);
+  const TH = 0.01;
+  let s = 0;
+  while (s < n && Math.abs(data[s]) < TH) s++;
+  if (s >= n) return buf;                       // 整段几乎无声：原样返回
+  let e = n - 1;
+  while (e > s && Math.abs(data[e]) < TH) e--;
+  const start = Math.max(0, s - Math.floor(sr * 0.015));   // 前留 15ms
+  const end = Math.min(n, e + Math.floor(sr * 0.045));     // 后留 45ms 自然收尾
+  const len = end - start;
+  if (len <= 0) return buf;
+  const out = ctx.createBuffer(nCh, len, sr);
+  for (let ch = 0; ch < nCh; ch++){
+    out.getChannelData(ch).set(buf.getChannelData(ch).subarray(start, end));
+  }
+  return out;
+}
+function audioDrained(){
+  if (state === 'speaking' && !ttsExpected && audioPending === 0 && !audioSources.length && !fallbackAudio){
+    setState('idle');
+  }
+}
+function stopAudio(){
+  audioGeneration++;
+  audioSources.forEach(s => { try { s.onended = null; s.stop(); } catch(e){} });
+  audioSources = [];
+  audioEndTime = 0;
+  fallbackQueue = [];
+  if (fallbackAudio){
+    const a = fallbackAudio; fallbackAudio = null;
+    a.onended = null; a.onerror = null;
+    try { a.pause(); } catch(e){}
+  }
+  ttsExpected = false;
+  if (state === 'speaking') setState('idle');
+}
+async function onTtsAudio(ev){
+  if (ev.auto && !CFG.autoplay) return;
+  if (state === 'recording') return;
+  ttsExpected = true;
+  const gen = audioGeneration;
+  const ctx = ensureAudioCtx();
+  audioPending++;
+  let buf = null;
+  try {
+    const bytes = b64ToBytes(ev.b64);
+    buf = await ctx.decodeAudioData(bytes.buffer);
+  } catch(e){ buf = null; }
+  audioPending--;
+  if (gen !== audioGeneration) return;           // 等待解码期间被停止/打断了
+  if (!buf){                                     // 解码失败：退回 <audio> 播放
+    playFallback(b64ToBlob(ev.b64, 'audio/mpeg'), gen);
+    return;
+  }
+  buf = trimSilence(ctx, buf);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(ctx.destination);
+  // 排程：上一句还没播完 → 接在它结束后的固定短间隔（gapSec()）开播；
+  // 已播完 → 立刻开始
+  const nowT = ctx.currentTime;
+  const startAt = audioEndTime > nowT ? audioEndTime + gapSec() : nowT + 0.02;
+  if (state === 'idle' || state === 'thinking') setState('speaking');
+  src.onended = () => {
+    const i = audioSources.indexOf(src);
+    if (i >= 0) audioSources.splice(i, 1);
+    if (!audioSources.length){
+      audioEndTime = 0;
+      audioDrained();
+    }
+  };
+  audioSources.push(src);
+  audioEndTime = startAt + buf.duration;
+  src.start(startAt);
+}
+function playFallback(blob, gen){
+  if (gen !== audioGeneration) return;
+  if (blob) fallbackQueue.push(blob);
+  if (fallbackAudio || !fallbackQueue.length) return;
+  const url = URL.createObjectURL(fallbackQueue.shift());
+  const a = new Audio(url);
+  fallbackAudio = a;
+  if (state === 'idle' || state === 'thinking') setState('speaking');
+  const next = () => {
+    URL.revokeObjectURL(url);
+    if (fallbackAudio === a) fallbackAudio = null;
+    if (gen !== audioGeneration) return;
+    if (fallbackQueue.length) playFallback(null, gen);
+    else audioDrained();
+  };
+  a.onended = next;
+  a.onerror = next;
+  a.play().catch(next);
+}
+function onTtsDone(ev){
+  ttsExpected = false;
+  if (!audioSources.length && !fallbackAudio && audioPending === 0){
+    if (state === 'speaking' || state === 'thinking') setState('idle');
+  } else if (ev.sent === 0 && state === 'speaking' && !audioSources.length){
+    setState('idle');
+  }
+}
+
+/* ---------- 事件处理 ---------- */
+function onModelEvent(ev){
+  if (ev.state === 'loading') modelInfo = { state: 'loading', size: ev.size, device: '' };
+  else if (ev.state === 'ready'){
+    modelInfo = { state: 'ready', size: ev.size, device: ev.device };
+    if (ev.fallback){
+      toast(isEn()
+        ? 'No usable NVIDIA GPU acceleration — using CPU recognition (slower). Tip: pick a smaller Whisper model in Settings.'
+        : '未检测到可用的 NVIDIA 显卡加速，已自动改用 CPU 识别（稍慢）；可在「设置 → 语音识别」换更小的 Whisper 模型', 'warn');
+    }
+  }
+  else { modelInfo = { state: 'error', size: ev.size, msg: ev.msg }; toast(t('语音识别模型加载失败：') + (ev.msg || ''), 'error'); }
+  updateEngineCard();
+  updateStatusUI();
+}
+function handleEvent(ev){
+  switch (ev.t){
+    case 'model': onModelEvent(ev); break;
+    case 'status': setState(ev.state); break;
+    case 'recording':
+      if (ev.on) beginRecordingUI(); else endRecordingUI();
+      break;
+    case 'level': setLevel(ev.v); break;
+    case 'user_message': addUserMessage(ev.text); break;
+    case 'assistant_start':
+      ttsExpected = !!CFG.autoplay;
+      startAssistant();
+      break;
+    case 'assistant_delta': deltaAssistant(ev.d); break;
+    case 'assistant_done': doneAssistant(ev); break;
+    case 'tts_audio': onTtsAudio(ev); break;
+    case 'tts_stop': stopAudio(); break;
+    case 'tts_done': onTtsDone(ev); break;
+    case 'ollama_pull': onOllamaPull(ev); break;
+    case 'toast': toast(ev.text, ev.kind || 'info'); break;
+  }
+}
+async function pollLoop(){
+  while (true){
+    try {
+      const raw = await api('poll_events');
+      const evs = JSON.parse(raw || '[]');
+      for (const ev of evs) handleEvent(ev);
+    } catch(e){ /* 窗口正在关闭 */ }
+    await new Promise(r => setTimeout(r, 45));
+  }
+}
+
+/* ---------- 录音 ---------- */
+function setLevel(v){
+  const now = Date.now();
+  for (const w of [document.getElementById('wave'), document.getElementById('vsWave')]){
+    if (!w) continue;
+    const bars = w.children;
+    for (let i = 0; i < bars.length; i++){
+      const f = 0.55 + 0.45 * Math.sin(now / 95 + i * 1.7);
+      bars[i].style.height = Math.max(3, Math.min(26, 3 + v * 30 * f)) + 'px';
+    }
+  }
+}
+function beginRecordingUI(){
+  recT0 = Date.now();
+  clearInterval(recTimer);
+  recTimer = setInterval(() => { if (state === 'recording') updateStatusUI(); }, 200);
+  setState('recording');
+}
+function endRecordingUI(){
+  clearInterval(recTimer);
+  recTimer = null;
+  setLevel(0);
+  if (state === 'recording') setState('transcribing');
+}
+async function onMic(){
+  if (state === 'recording'){ await api('stop_record'); return; }
+  if (state === 'transcribing' || state === 'thinking') return;
+  try { ensureAudioCtx(); } catch(e){}   // 借用户点击手势提前唤醒音频上下文
+  stopAudio();
+  const res = JSON.parse(await api('start_record'));
+  if (!res.ok) toast(t('无法打开麦克风：') + (res.error || t('未知错误')), 'error');
+}
+
+/* ---------- 发送文本 ---------- */
+function updateSendBtn(){
+  const v = $('textInput').value.trim();
+  $('sendBtn').disabled = !v || isBusy() || state === 'recording';
+}
+async function sendText(forceText){
+  const inp = $('textInput');
+  const t = (typeof forceText === 'string' ? forceText : inp.value).trim();
+  if (!t) return;
+  if (isBusy() || state === 'recording') return;
+  if (typeof forceText !== 'string'){
+    inp.value = '';
+    try { ensureAudioCtx(); } catch(e){}   // 借回车/点击手势提前唤醒音频上下文
+  }
+  updateSendBtn();
+  stopAudio();
+  await api('send_text', t);
+}
+
+/* ---------- 设置 ---------- */
+function openSettings(){
+  draft = {
+    provider: CFG.provider || 'deepseek',
+    api_keys: Object.assign({}, CFG.api_keys || {}),
+    provider_models: Object.assign({}, CFG.provider_models || {}),
+    custom_base_url: CFG.custom_base_url || '',
+    ollama_url: CFG.ollama_url || 'http://127.0.0.1:11434',
+    ollama_model: CFG.ollama_model || 'qwen2.5:3b',
+  };
+  selProvider = draft.provider;
+  if (!PROVIDERS.some(p => p.id === selProvider)) selProvider = 'deepseek';
+  pulling = false;
+  $('ollamaProgressWrap').classList.add('hidden');
+  $('ollamaPullBtn').disabled = false;
+  renderProviderGrid();
+  applyProviderFields();
+  const vlist = voicesForLang(CFG.language);
+  $('fVoice').innerHTML = vlist.map(v => `<option value="${v.id}">${v.name} — ${voiceTag(v)}</option>`).join('');
+  $('fVoice').value = CFG.voice || (vlist[0] && vlist[0].id) || '';
+  $('fRate').value = CFG.rate;
+  $('fRateVal').textContent = (CFG.rate >= 0 ? '+' : '') + CFG.rate + '%';
+  $('fGap').value = (CFG.sentence_gap ?? 0.16);
+  $('fGapVal').textContent = fmtGap(CFG.sentence_gap ?? 0.16);
+  $('fAutoplay').checked = !!CFG.autoplay;
+  $('fWhisper').innerHTML = WHISPER_SIZES.map(s => `<option value="${s.id}">${s.id} — ${whisperTag(s)}</option>`).join('');
+  $('fWhisper').value = CFG.whisper_size || 'small';
+  $('fNative').innerHTML = LANGUAGES.map(l => `<option value="${esc(l.id)}">${esc(langLabel(l))}</option>`).join('');
+  $('fNative').value = CFG.native_lang || 'zh';
+  $('fDevice').innerHTML = [
+    ['auto', isEn() ? 'Auto — GPU if available, otherwise CPU' : '自动（有 N 卡用 GPU，没有用 CPU）'],
+    ['cuda', isEn() ? 'GPU — NVIDIA graphics card' : 'GPU（NVIDIA 显卡）'],
+    ['cpu', isEn() ? 'CPU — works on every PC' : 'CPU（所有电脑都能用）'],
+  ].map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('');
+  $('fDevice').value = CFG.whisper_device || 'auto';
+  segTheme = CFG.theme || 'light';
+  updateThemeSeg();
+  segUiLang = CFG.ui_lang === 'en' ? 'en' : 'zh';
+  updateUiLangSeg();
+  $('modal').classList.add('show');
+}
+function closeSettings(){
+  $('modal').classList.remove('show');
+}
+function renderProviderGrid(){
+  const grid = $('providerGrid');
+  grid.innerHTML = PROVIDERS.map(p => `
+    <button type="button" class="prov-card ${p.id === selProvider ? 'sel' : ''}" data-id="${p.id}" title="${esc(provName(p))}">
+      <span class="prov-ico" style="background:${p.icon_bg || '#6b7280'}">${p.icon || esc(provName(p).slice(0, 1))}</span>
+      <span><div class="prov-name">${esc(provName(p))}</div><div class="prov-sub">${esc(provSub(p))}</div></span>
+    </button>`).join('');
+  grid.querySelectorAll('.prov-card').forEach(b => b.onclick = () => selectProvider(b.dataset.id));
+}
+function stashProviderFields(){
+  if (!draft) return;
+  const p = providerById(selProvider);
+  if (p.kind === 'ollama'){
+    draft.ollama_model = $('fOllamaModel').value.trim();
+    draft.ollama_url = $('fOllamaUrl').value.trim() || 'http://127.0.0.1:11434';
+  } else {
+    draft.api_keys[selProvider] = $('fApiKey').value.trim();
+    draft.provider_models[selProvider] = $('fModel').value.trim();
+    if (selProvider === 'custom') draft.custom_base_url = $('fCustomBase').value.trim();
+  }
+}
+function selectProvider(id){
+  if (id === selProvider) return;
+  stashProviderFields();
+  selProvider = id;
+  draft.provider = id;
+  renderProviderGrid();
+  applyProviderFields();
+}
+function applyProviderFields(){
+  const p = providerById(selProvider);
+  const isOllama = p.kind === 'ollama';
+  $('cloudFields').classList.toggle('hidden', isOllama);
+  $('ollamaPanel').classList.toggle('hidden', !isOllama);
+  if (isOllama){
+    $('fOllamaModel').value = draft.ollama_model || '';
+    $('fOllamaUrl').value = draft.ollama_url || 'http://127.0.0.1:11434';
+    $('ollamaModelList').innerHTML = (p.models || []).map(m => `<option value="${esc(m)}">`).join('');
+    $('ollamaInstalled').innerHTML = '';
+    $('ollamaProgressWrap').classList.add('hidden');
+    refreshOllamaStatus();
+    return;
+  }
+  $('keyLabel').textContent = provName(p) + ' API Key';
+  $('fApiKey').value = draft.api_keys[selProvider] || '';
+  $('fApiKey').type = 'password';
+  $('eyeBtn').textContent = t('显示');
+  $('fApiKey').placeholder = p.id === 'custom'
+    ? (isEn() ? 'Optional (local servers usually need no key)' : '可留空（本地服务通常不需要 Key）')
+    : (isEn() ? 'Paste ' + provName(p) + ' API Key…' : '粘贴 ' + p.name + ' 的 API Key…');
+  const model = draft.provider_models[selProvider] || (p.models && p.models[0]) || '';
+  $('fModel').value = model;
+  $('fModel').placeholder = p.id === 'custom'
+    ? (isEn() ? 'e.g. gpt-4o-mini' : '例如 gpt-4o-mini')
+    : t('选择或输入模型名');
+  $('modelList').innerHTML = (p.models || []).map(m => `<option value="${esc(m)}">`).join('');
+  $('customBaseField').classList.toggle('hidden', p.id !== 'custom');
+  $('fCustomBase').value = draft.custom_base_url || '';
+  $('keyNote').textContent = provNote(p);
+  const link = $('getKeyLink');
+  if (p.key_url){
+    link.classList.remove('hidden');
+    link.textContent = isEn() ? ('Get ' + provName(p) + ' API Key ↗') : ('去获取 ' + p.name + ' API Key ↗');
+    link.onclick = (e) => { e.preventDefault(); api('open_url', p.key_url); };
+  } else {
+    link.classList.add('hidden');
+    link.onclick = null;
+  }
+}
+function fmtSize(n){
+  n = Number(n) || 0;
+  if (n >= 1024 * 1024 * 1024) return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(0) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+  return n + ' B';
+}
+async function refreshOllamaStatus(){
+  const seq = ++ollamaCheckSeq;
+  const box = $('ollamaStatus');
+  box.className = 'ollama-status checking';
+  $('ollamaStatusText').textContent = t('正在检测 Ollama…');
+  let r = { ok: false };
+  try { r = JSON.parse(await api('ollama_status')); } catch(e){}
+  if (seq !== ollamaCheckSeq) return;
+  if (r.ok){
+    box.className = 'ollama-status ok';
+    $('ollamaStatusText').textContent = isEn()
+      ? ('Ollama connected' + (r.version ? ' · v' + r.version : '') + ' · ' + (r.models || []).length + ' model(s) installed')
+      : ('Ollama 已连接' + (r.version ? ' · v' + r.version : '') + ' · 已安装 ' + (r.models || []).length + ' 个模型');
+    $('ollamaNotInstalled').classList.add('hidden');
+    $('ollamaPullRow').classList.remove('hidden');
+    renderInstalledModels(r.models || []);
+  } else {
+    box.className = 'ollama-status bad';
+    $('ollamaStatusText').textContent = isEn() ? 'Ollama service not detected' : '未检测到 Ollama 服务';
+    $('ollamaInstalled').innerHTML = '';
+    $('ollamaNotInstalled').classList.remove('hidden');
+    $('ollamaPullRow').classList.add('hidden');
+  }
+}
+function renderInstalledModels(models){
+  const wrap = $('ollamaInstalled');
+  if (!models.length){
+    wrap.innerHTML = '<span class="field-hint">' + t('还没有安装任何模型。在下面输入名称（推荐 qwen2.5:3b），点「下载该模型」即可。') + '</span>';
+    return;
+  }
+  const cur = $('fOllamaModel').value.trim();
+  wrap.innerHTML = models.map(m => `<button type="button" class="model-chip ${m.name === cur ? 'on' : ''}" data-name="${esc(m.name)}">${esc(m.name)}${m.size ? `<span class="chip-size">${fmtSize(m.size)}</span>` : ''}</button>`).join('');
+  wrap.querySelectorAll('.model-chip').forEach(b => b.onclick = () => {
+    $('fOllamaModel').value = b.dataset.name;
+    draft.ollama_model = b.dataset.name;
+    wrap.querySelectorAll('.model-chip').forEach(x => x.classList.toggle('on', x === b));
+  });
+}
+async function pullOllamaModel(){
+  if (pulling) return;
+  const model = $('fOllamaModel').value.trim();
+  if (!model){ toast(t('先在「模型名称」里填一个模型，比如 qwen2.5:3b'), 'warn'); return; }
+  draft.ollama_model = model;
+  pulling = true;
+  $('ollamaPullBtn').disabled = true;
+  $('ollamaProgressWrap').classList.remove('hidden');
+  $('ollamaProgressBar').style.width = '0%';
+  $('ollamaProgressText').textContent = t('连接 Ollama…');
+  const r = JSON.parse(await api('ollama_pull', model));
+  if (!r.ok){
+    pulling = false;
+    $('ollamaPullBtn').disabled = false;
+    $('ollamaProgressWrap').classList.add('hidden');
+    toast(r.error || t('无法开始下载'), 'error');
+  }
+}
+function onOllamaPull(ev){
+  if (ev.done){
+    pulling = false;
+    $('ollamaPullBtn').disabled = false;
+    if (ev.error){
+      $('ollamaProgressText').textContent = ev.error;
+      toast(ev.error, 'error');
+    } else {
+      $('ollamaProgressBar').style.width = '100%';
+      $('ollamaProgressText').textContent = t('下载完成 ✓  已安装，可点击选用');
+      toast(isEn() ? ('Model "' + ev.model + '" downloaded') : ('模型「' + ev.model + '」下载完成'), 'ok');
+      draft.ollama_model = ev.model;
+      $('fOllamaModel').value = ev.model;
+      refreshOllamaStatus();
+    }
+    return;
+  }
+  if (ev.pct >= 0) $('ollamaProgressBar').style.width = Math.max(0, Math.min(100, ev.pct || 0)) + '%';
+  let txt;
+  if (ev.total){
+    txt = isEn()
+      ? ('Downloading ' + (ev.pct || 0) + '%  (' + fmtSize(ev.completed) + ' / ' + fmtSize(ev.total) + ')')
+      : ('下载中 ' + (ev.pct || 0) + '%  （' + fmtSize(ev.completed) + ' / ' + fmtSize(ev.total) + '）');
+  } else {
+    const st = ev.status || '';
+    if (/pulling manifest/i.test(st)) txt = t('获取模型信息…');
+    else if (/pulling/i.test(st)) txt = t('下载收尾中…');
+    else if (/verifying/i.test(st)) txt = t('校验文件完整性…');
+    else if (/writing manifest/i.test(st)) txt = t('写入模型…');
+    else if (/removing/i.test(st)) txt = t('清理旧文件…');
+    else txt = st || t('下载中…');
+  }
+  $('ollamaProgressText').textContent = txt;
+}
+function updateThemeSeg(){
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.theme === segTheme));
+}
+function updateUiLangSeg(){
+  document.querySelectorAll('#uiLangSeg button').forEach(b => b.classList.toggle('on', b.dataset.ui === segUiLang));
+}
+async function saveSettings(){
+  stashProviderFields();
+  const prevUiLang = CFG.ui_lang === 'en' ? 'en' : 'zh';
+  const next = {
+    provider: selProvider,
+    api_keys: draft.api_keys,
+    provider_models: draft.provider_models,
+    custom_base_url: draft.custom_base_url,
+    ollama_url: draft.ollama_url || 'http://127.0.0.1:11434',
+    ollama_model: draft.ollama_model || 'qwen2.5:3b',
+    voice: $('fVoice').value,
+    rate: parseInt($('fRate').value, 10),
+    sentence_gap: parseFloat($('fGap').value),
+    autoplay: $('fAutoplay').checked,
+    whisper_size: $('fWhisper').value,
+    whisper_device: $('fDevice').value,
+    native_lang: $('fNative').value,
+    theme: segTheme,
+    ui_lang: segUiLang,
+  };
+  const res = JSON.parse(await api('save_config', JSON.stringify(next)));
+  if (res.ok){
+    CFG = res.config;
+    if ((CFG.ui_lang === 'en' ? 'en' : 'zh') !== prevUiLang){
+      location.reload();   // 界面语言变了：刷新界面让所有文案按新语言重新渲染
+      return;
+    }
+    applyTheme(CFG.theme);
+    syncSpeedUI();
+    updateEngineCard();
+    updateStatusUI();
+    updateSendBtn();
+    closeSettings();
+    toast(t('设置已保存'), 'ok');
+  } else {
+    toast((isEn() ? 'Save failed: ' : '保存失败：') + (res.error || ''), 'error');
+  }
+}
+
+/* ---------- 初始化 ---------- */
+function bindUI(){
+  $('minBtn').onclick = () => api('minimize_window');
+  $('maxBtn').onclick = () => api('toggle_maximize');
+  $('closeBtn').onclick = () => api('close_window');
+  $('tbDrag').ondblclick = () => api('toggle_maximize');
+  $('themeBtn').onclick = async () => {
+    const t = CFG.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(t);
+    try { const r = JSON.parse(await api('save_config', JSON.stringify({ theme: t }))); if (r.ok) CFG = r.config; } catch(e){}
+  };
+  $('settingsBtn').onclick = openSettings;
+  $('modalClose').onclick = closeSettings;
+  $('cancelBtn').onclick = closeSettings;
+  $('saveBtn').onclick = saveSettings;
+  $('modal').addEventListener('mousedown', e => { if (e.target === $('modal')) closeSettings(); });
+  // 自定义情景弹窗
+  $('addScenarioBtn').onclick = () => openScenarioModal(null);
+  $('scModalClose').onclick = closeScenarioModal;
+  $('scCancelBtn').onclick = closeScenarioModal;
+  $('scSaveBtn').onclick = saveScenario;
+  $('scGenBtn').onclick = generateScenarioFromIdea;
+  $('scModal').addEventListener('mousedown', e => { if (e.target === $('scModal')) closeScenarioModal(); });
+  $('scIdea').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); generateScenarioFromIdea(); } });
+  $('eyeBtn').onclick = () => {
+    const k = $('fApiKey');
+    k.type = k.type === 'password' ? 'text' : 'password';
+    $('eyeBtn').textContent = k.type === 'password' ? t('显示') : t('隐藏');
+  };
+  $('ollamaRefresh').onclick = refreshOllamaStatus;
+  $('ollamaRetryBtn').onclick = refreshOllamaStatus;
+  $('ollamaPullBtn').onclick = pullOllamaModel;
+  $('ollamaInstallBtn').onclick = () => {
+    const p = providerById('ollama');
+    api('open_url', p.install_url || 'https://ollama.com/download/windows');
+  };
+  $('fOllamaModel').addEventListener('input', () => {
+    const v = $('fOllamaModel').value.trim();
+    document.querySelectorAll('#ollamaInstalled .model-chip').forEach(c => c.classList.toggle('on', c.dataset.name === v));
+  });
+  $('fRate').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    $('fRateVal').textContent = (v >= 0 ? '+' : '') + v + '%';
+  });
+  // 顶部语速滑块：拖动即时生效（后续合成的语音用新语速），停手后自动保存
+  $('speedRange').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    $('speedVal').textContent = fmtRate(v);
+    $('fRate').value = v;
+    $('fRateVal').textContent = fmtRate(v);
+    CFG.rate = v;
+    clearTimeout(speedSaveTimer);
+    speedSaveTimer = setTimeout(async () => {
+      try {
+        const r = JSON.parse(await api('save_config', JSON.stringify({ rate: v })));
+        if (r.ok) CFG = r.config;
+      } catch(e){}
+    }, 300);
+  });
+  // 顶部句间停顿滑块：拖动即时生效（对下一条开始排程的句子生效），停手后自动保存
+  $('gapRange').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    $('gapVal').textContent = fmtGap(v);
+    $('fGap').value = v;
+    $('fGapVal').textContent = fmtGap(v);
+    CFG.sentence_gap = v;
+    clearTimeout(gapSaveTimer);
+    gapSaveTimer = setTimeout(async () => {
+      try {
+        const r = JSON.parse(await api('save_config', JSON.stringify({ sentence_gap: v })));
+        if (r.ok) CFG = r.config;
+      } catch(e){}
+    }, 300);
+  });
+  $('fGap').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    $('fGapVal').textContent = fmtGap(v);
+  });
+  document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => { segTheme = b.dataset.theme; updateThemeSeg(); });
+  document.querySelectorAll('#uiLangSeg button').forEach(b => b.onclick = () => { segUiLang = b.dataset.ui; updateUiLangSeg(); });
+  // 用户任何点击/按键时，若音频上下文处于暂停状态就唤醒它
+  document.addEventListener('pointerdown', () => {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }, true);
+
+  $('userLangSel').addEventListener('change', applyLanguageChange);
+  $('aiLangSel').addEventListener('change', applyLanguageChange);
+  $('styleSel').addEventListener('change', onStyleChange);
+  const _ulb = $('vsUserLogBody');
+  if (_ulb) _ulb.addEventListener('scroll', updateUserLogFade);
+  $('vsMicBtn').onclick = onMic;
+
+  $('clearBtn').onclick = async () => {
+    if (state === 'recording'){ toast(t('正在录音，请先结束录音'), 'warn'); return; }
+    if (isBusy()){ toast(t('老师正在回复中，稍等一下'), 'warn'); return; }
+    stopAudio();
+    await api('clear_chat');
+    clearMessages();
+    setState('idle');
+  };
+  $('micBtn').onclick = onMic;
+  $('sendBtn').onclick = () => sendText();
+  $('textInput').addEventListener('input', updateSendBtn);
+  $('textInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendText(); }
+  });
+  document.addEventListener('keydown', e => {
+    if ($('modal').classList.contains('show')){
+      if (e.key === 'Escape') closeSettings();
+      return;
+    }
+    if ($('scModal').classList.contains('show')){
+      if (e.key === 'Escape') closeScenarioModal();
+      return;
+    }
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const onBtn = e.target.closest && e.target.closest('button');
+    if (e.code === 'Space' && !typing && !onBtn){
+      e.preventDefault();
+      onMic();
+    } else if (e.key === 'Escape'){
+      stopAudio();
+      api('stop_speaking');
+    }
+  });
+  $('chatScroll').addEventListener('scroll', () => {});
+}
+
+async function init(){
+  const st = JSON.parse(await api('init_state'));
+  CFG = st.config;
+  SCENARIOS = st.scenarios;
+  CUSTOM = st.custom_scenarios || [];
+  VOICES = st.voices;
+  LANGUAGES = st.languages || [];
+  STYLES = st.styles || [];
+  WHISPER_SIZES = st.whisper_sizes;
+  PROVIDERS = st.providers || [];
+  currentScenario = st.scenario || '0';
+  if (st.model) modelInfo = { state: st.model.state, size: st.model.size, device: st.model.device || '', msg: st.model.msg || '' };
+  else modelInfo.size = CFG.whisper_size;
+  applyTheme(CFG.theme || 'light');
+  localizeStaticDom();
+  bindUI();
+  syncSpeedUI();
+  syncLangUI();
+  renderSidebar();
+  renderHeader();
+  renderWelcome();
+  showWelcome();
+  renderConversation(st.messages || []);   // 恢复上次的对话历史（点「清空对话」才会清除）
+  loadOpeners();
+  updateEngineCard();
+  updateStatusUI();
+  updateSendBtn();
+  pollLoop();
+}
+
+function boot(){
+  if (booted) return;
+  const pw = window.pywebview;
+  // pywebview 会先把 api 对象挂上、稍后才把函数填进去 —— 必须等到函数真正就绪
+  if (pw && pw.api && typeof pw.api.init_state === 'function'){
+    booted = true;
+    init().catch(e => { window.__errs.push('init: ' + e); });
+  } else {
+    setTimeout(boot, 80);
+  }
+}
+boot();
+</script>
+</body>
+</html>

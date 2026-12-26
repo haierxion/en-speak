@@ -1,0 +1,9 @@
+pywebview>=5.0
+sounddevice
+numpy
+faster-whisper
+edge-tts
+requests
+# N 卡 GPU 加速所需的 CUDA 运行库（没有 N 卡可删掉以下两行，会自动用 CPU）
+nvidia-cublas-cu12
+nvidia-cuda-nvrtc-cu12

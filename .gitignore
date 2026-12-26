@@ -1,0 +1,23 @@
+# 本地环境 / 缓存
+.venv/
+**/.venv/
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+.netlify/
+**/.netlify/
+*.mp3
+
+# 密钥与个人配置（不要提交到 GitHub）
+.env
+**/.env
+desktop/config.json
+desktop/chat_history.json
+**/.env.local
+
+# PyInstaller 打包产物
+desktop/build/
+desktop/dist/
+desktop/dist_lite/
+*.log

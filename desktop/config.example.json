@@ -1,0 +1,23 @@
+{
+  "provider": "deepseek",
+  "api_keys": {},
+  "provider_models": {},
+  "custom_base_url": "",
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "qwen2.5:3b",
+  "whisper_size": "small",
+  "voice": "en-US-AriaNeural",
+  "rate": 15,
+  "sentence_gap": 0.16,
+  "autoplay": true,
+  "theme": "light",
+  "scenario": "0",
+  "custom_scenarios": [],
+  "language": "en",
+  "user_lang": "en",
+  "voice_by_lang": {},
+  "opener_i18n": {},
+  "ui_lang": "zh",
+  "scenario_i18n": {},
+  "whisper_device": "auto"
+}
