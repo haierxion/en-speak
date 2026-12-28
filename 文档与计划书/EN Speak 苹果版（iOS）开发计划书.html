@@ -300,7 +300,52 @@ a{color:var(--accent)}
 - 历史自动保存（按语言:情景分线程）
 - 后续版本（与 Android 同步）：🦙 手机内置本地大模型（llama.cpp）、录音自动断句、导出、发音评测</p>
 </blockquote>
-<p><strong>iOS 首版可先不做的（可选，不强求）</strong>：iPad 分屏适配细节、灵动岛/锁屏实时活动、Apple Watch、快捷指令（Shortcuts）扩展。</p>
+<p><strong>iOS 首版可先不做的（可选，不强求）</strong>：灵动岛/锁屏实时活动、Apple Watch、快捷指令（Shortcuts）扩展；iPad 大屏双栏见 §5.1（建议首版做，iPhone 版跑通后 +3–5 天）。</p>
+<h3 id="51-ipad">5.1 iPad（苹果平板）支持</h3>
+<p><strong>能用吗？能。</strong> iPad 与 iPhone 共用同一个 App Store 应用包（Flutter 工程默认 <code>TARGETED_DEVICE_FAMILY = 1,2</code>，一台构建同时覆盖 iPhone 和 iPad），不需要做第二个 App。</p>
+<table>
+<thead>
+<tr>
+<th>方面</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首版体验</td>
+<td>iPad 上<strong>直接可用</strong>：4 Tab、对话、语音、设置、评分全都能用；但首版界面按手机排版，在大屏上会显得"字和卡片被拉宽"（不算不能用，只是不够精致）</td>
+</tr>
+<tr>
+<td>推荐优化（+3–5 天）：大屏双栏</td>
+<td>宽度 ≥ 840dp 时切到<strong>类桌面版布局</strong>：左侧情景列表 + 右侧对话区（或 iPad 横屏时把「我说过的话」放回右侧栏）；手机竖屏保持现在的 4 Tab。这正好和 Android 平板方案共用同一套响应式代码</td>
+</tr>
+<tr>
+<td>阅读/输入</td>
+<td>内容区限制最大宽度（如 760dp 居中）避免长行难读；外接蓝牙键盘（妙控键盘）打字、回车发送天然可用；Apple Pencil 无需特殊处理</td>
+</tr>
+<tr>
+<td>多任务</td>
+<td>支持 iPad 分屏 / 台前调度（Stage Manager）窗口缩放：布局需响应式（双栏方案本身就能适配）；注意 App Store 新规要求新 SDK 构建的 iPad App 支持可调整窗口，所以建议首版就把响应式做上，或至少保证各宽度不破版</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>iPad（A 系列/M 系列芯片 + 大内存）跑本地 Whisper 比手机更快更稳，<code>base</code> 甚至 <code>small</code> 模型体验更好；朗读、edge-tts 无差别</td>
+</tr>
+<tr>
+<td>音频</td>
+<td>iPad 没有听筒，默认就是扬声器，外放反而更简单；麦克风权限与手机一致</td>
+</tr>
+<tr>
+<td>上架</td>
+<td>App Store 里同一个 App 勾选支持 iPad → 需要额外提交 <strong>iPad 尺寸截图</strong>（如 13"/12.9"）；不勾选 iPad 也能在 iPad 上以"兼容模式"运行（放大版 iPhone 界面），但体验差、且审核可能要求适配，建议直接勾选并做响应式</td>
+</tr>
+<tr>
+<td>演示/定位</td>
+<td>iPad 很适合当"桌面级"口语陪练：横屏 + 键盘 + 分栏，体验最接近桌面版</td>
+</tr>
+</tbody>
+</table>
+<p><strong>工期影响</strong>：iPhone 版跑通后，加 iPad 响应式（双栏/限宽/横屏/分屏测试）约 <strong>+3–5 天</strong>；如果把 iPad 当一等公民，测试矩阵里加一台 iPad 即可。</p>
 <hr />
 <h2 id="_2">六、难处与风险（按严重程度排序）</h2>
 <h3 id="61-mac-xcode">6.1 🔴 硬门槛：Mac + Xcode</h3>
@@ -390,7 +435,7 @@ a{color:var(--accent)}
 </ul>
 <h3 id="312">阶段 3：打磨与测试（1–2 周）🧪</h3>
 <ul>
-<li>[ ] 真机矩阵：至少 1 台刘海屏 + 1 台灵动岛机型（iOS 16 / 17 / 18+ 各一台最好）；iPad 一台</li>
+<li>[ ] 真机矩阵：至少 1 台刘海屏 + 1 台灵动岛机型（iOS 16 / 17 / 18+ 各一台最好）；<strong>iPad 一台</strong>（横/竖屏、分屏、外接键盘；大屏双栏若首版做则一起验）</li>
 <li>[ ] 弱网/无网/来电/切后台/锁屏/静音拨片/蓝牙耳机/耳机拔出 全测</li>
 <li>[ ] 修 bug、内存/发热、启动速度</li>
 <li>[ ] 加「关于」免责声明、内容反馈入口、隐私政策文案</li>
@@ -514,7 +559,7 @@ a{color:var(--accent)}
 <ul>
 <li>[ ] App 名称：EN Speak ／ 副标题：多语种口语陪练（30 字符内）</li>
 <li>[ ] 图标 1024×1024（无透明通道、无圆角）</li>
-<li>[ ] 截图：6.9" / 6.7"（主界面/情景/语音自由对话/评估报告/设置）3–10 张，可用模拟器 + 真机截图</li>
+<li>[ ] 截图：6.9" / 6.7"（主界面/情景/语音自由对话/评估报告/设置）3–10 张，可用模拟器 + 真机截图；勾选 iPad 时另交 iPad（13"/12.9"）截图</li>
 <li>[ ] 简介 + 关键词（英语口语、学英语、学口语、AI 外教、英语对话、多语种、CEFR、口语陪练…）</li>
 <li>[ ] 隐私政策 URL（GitHub Pages）；App 隐私标签：不收集数据</li>
 <li>[ ] 年龄分级问卷（AI 聊天 → 12+/17+）</li>
@@ -556,6 +601,7 @@ a{color:var(--accent)}
 <li><strong>应用名/包名</strong>：显示名 <code>EN Speak</code>，Bundle ID <code>com.enspeak.enspeak</code> —— 默认这样。</li>
 <li><strong>工程组织</strong>：在现有「Android 手机版」Flutter 工程里加 <code>ios/</code>（一套代码两平台），需要时把文件夹改名「手机版」—— 默认这样。</li>
 <li><strong>最低系统版本</strong>：iOS 14 或 15+（覆盖绝大多数在用 iPhone）—— 默认 iOS 14+（按插件要求可上调到 15）。</li>
+<li><strong>iPad</strong>：同一 App 同时支持 iPhone + iPad，首版加双栏响应式（+3–5 天）—— 默认这样。</li>
 </ol>
 <hr />
 <h2 id="_8">十二、一页速览</h2>
