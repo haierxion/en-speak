@@ -88,7 +88,7 @@
 
 ## 📱 Android 版（预览开发中）
 
-手机版（Flutter 一套代码，未来可出 iOS）源码在 [`Android 手机版/`](<Android 手机版/README.md>)，与桌面版共用同一套内容
+手机版（Flutter 一套代码，可扩展到 iOS，见 `文档与计划书/` 里的苹果版计划书）源码在 [`Android 手机版/`](<Android 手机版/README.md>)，与桌面版共用同一套内容
 （14 语言 / 10 家 AI / 5+自定义语气 / CEFR 难度 / 情景 / 纠错 / 评分）。
 预览版已实现：4 Tab（对话 / 情景 / 语音 / 设置）、**本地 Whisper 语音识别**（模型在设置里直链下载）、
 edge-tts 朗读、自定义情景、语音自由对话、结束并评分等；手机内置本地大模型（llama.cpp）等列入后续版本。
@@ -246,7 +246,7 @@ EN Speak/
 ├── LICENSE                 MIT 协议
 ├── .gitignore
 ├── docs/screenshots/       README 截图
-├── 文档与计划书/           手机版开发计划书（.md 源文件 + .html 排版版）
+├── 文档与计划书/           手机版 + 苹果版（iOS）开发计划书（.md 源文件 + .html 排版版）
 ├── Windows 桌面版/         桌面端全部内容
 │   ├── app.py              后端：窗口 / 录音 / Whisper / 多服务商对话 / edge-tts / 存储
 │   ├── ui/index.html       界面：单文件 CSS + HTML + JS
