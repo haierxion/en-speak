@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "手机版（Android + iOS）/lib/**"
-      - "手机版（Android + iOS）/ios/**"
-      - "手机版（Android + iOS）/pubspec.yaml"
-      - "手机版（Android + iOS）/assets/**"
-      - "手机版（Android + iOS）/packages/**"
+      - "**/lib/**"
+      - "**/ios/**"
+      - "**/pubspec.yaml"
+      - "**/assets/**"
+      - "**/packages/**"
       - ".github/workflows/ios-unsigned.yml"
 
 jobs:
