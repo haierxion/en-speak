@@ -55,6 +55,10 @@
 
 ![语音自由对话](docs/screenshots/voice.png)
 
+### 自定义语气
+
+![自定义语气](docs/screenshots/tone.png)
+
 ### 设置
 
 ![设置](docs/screenshots/settings.png)
