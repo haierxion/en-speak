@@ -88,13 +88,13 @@
 
 ## 📱 Android 版（预览开发中）
 
-手机版（Flutter 一套代码，可扩展到 iOS，见 `文档与计划书/` 里的苹果版计划书）源码在 [`Android 手机版/`](<Android 手机版/README.md>)，与桌面版共用同一套内容
+手机版（Flutter 一套代码，Android + iOS；iOS 计划见 `文档与计划书/`）源码在 [`手机版（Android + iOS）/`](<手机版（Android + iOS）/README.md>)，与桌面版共用同一套内容
 （14 语言 / 10 家 AI / 5+自定义语气 / CEFR 难度 / 情景 / 纠错 / 评分）。
 预览版已实现：4 Tab（对话 / 情景 / 语音 / 设置）、**本地 Whisper 语音识别**（模型在设置里直链下载）、
 edge-tts 朗读、自定义情景、语音自由对话、结束并评分等；手机内置本地大模型（llama.cpp）等列入后续版本。
 
 ```bash
-cd "Android 手机版"
+cd "手机版（Android + iOS）"
 flutter pub get
 flutter build apk --release --target-platform android-arm64
 ```
@@ -258,9 +258,10 @@ EN Speak/
 │   ├── README.md           桌面版详细文档
 │   ├── config.example.json 配置模板
 │   └── dist/               打包好的 ENSpeak.exe + 两个 zip
-└── Android 手机版/         Android 版（Flutter）
+└── 手机版（Android + iOS）/  Flutter 工程（一套代码两端）
     ├── lib/                Dart 源码（四个页面 + 服务层）
     ├── android/            Android 工程（含原生 MediaCodec 静音裁剪）
+    ├── ios/                iOS 工程（Info.plist 权限、Swift 版静音裁剪 + 音频会话）
     ├── packages/edge_tts/  内置的 edge-tts 包（已打 Sec-MS-GEC v2 补丁）
     ├── assets/data/        与桌面版共用的常量 JSON
     ├── dist/               打包好的 APK

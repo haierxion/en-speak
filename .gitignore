@@ -21,4 +21,4 @@ Windows 桌面版/build/
 Windows 桌面版/dist/
 Windows 桌面版/dist_lite/
 *.log
-Android 手机版/dist/
+手机版（Android + iOS）/dist/

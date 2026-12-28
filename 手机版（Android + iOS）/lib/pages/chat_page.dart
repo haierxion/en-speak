@@ -8,6 +8,7 @@ import '../core.dart';
 import '../globals.dart';
 import '../prompts.dart';
 import '../services/asr.dart';
+import '../services/audio_trim.dart';
 import '../services/llm.dart';
 import '../services/tts_audio.dart';
 import '../widgets/common.dart';
@@ -189,6 +190,7 @@ class _ChatPageState extends State<ChatPage> {
       return;
     }
     await gTts.stop();
+    await AudioTrim.setMode('record'); // iOS：录音会话 + 强制外放（避免 iPhone 走听筒）
     if (st.cfg['autoplay'] == true) TtsService.ensureConnected();
     try {
       await gRec.start(st.tmpDir);

@@ -1,7 +1,7 @@
 # EN Speak 苹果版（iOS）开发计划书
 
 > 目标：在 **iPhone / iPad** 上做出与 Android 版、桌面版功能对齐的 EN Speak（不阉割）。
-> 前提：Android 版（`D:\EN Speak\Android 手机版`，Flutter）已跑通并有真机验证；iOS 版**直接复用同一份 Flutter 工程**，新增 `ios/` 平台与少量苹果专属实现。
+> 前提：Android 版（`D:\EN Speak\手机版（Android + iOS）`，Flutter）已跑通并有真机验证；iOS 版**直接复用同一份 Flutter 工程**，新增 `ios/` 平台与少量苹果专属实现。
 >
 > 编写日期：2026-12-28　｜　基准：桌面版 v1.1.0 · Android 预览版 v0.1.0（commit `8955959`）
 
@@ -25,15 +25,15 @@
 
 | 资产 | 位置 | iOS 是否复用 |
 |---|---|---|
-| Flutter 工程与全部页面（对话/情景/语音/设置/评估/自定义语气/自定义情景） | `Android 手机版/lib/` | ✅ 100% 复用 |
-| 常量（14 语言、10 服务商、5 风格、CEFR 难度、情景、提示词、纠错规则） | `Android 手机版/assets/data/constants.json` | ✅ 原样复用 |
+| Flutter 工程与全部页面（对话/情景/语音/设置/评估/自定义语气/自定义情景） | `手机版（Android + iOS）/lib/` | ✅ 100% 复用 |
+| 常量（14 语言、10 服务商、5 风格、CEFR 难度、情景、提示词、纠错规则） | `手机版（Android + iOS）/assets/data/constants.json` | ✅ 原样复用 |
 | LLM 客户端（OpenAI 兼容 / Anthropic / Ollama，流式 SSE、非流式） | `lib/services/llm.dart` | ✅ 纯 Dart HTTP，复用 |
 | edge-tts 持久连接客户端（含 Sec-MS-GEC v2 算法） | `lib/services/edge_tts_client.dart` + `lib/edge_tts_drm_v2.dart` | ✅ dart:io WebSocket，iOS 可用 |
 | 流式逐句朗读会话（TtsSession） | `lib/services/tts_audio.dart` | ✅ 复用；只改「静音裁剪」的调用实现 |
 | 本地 Whisper 识别（sherpa-onnx，tiny/base/small 直链下载） | `lib/services/asr.dart` | ✅ 复用（sherpa_onnx 包自带 iOS 平台库 `sherpa_onnx_ios`） |
 | 录音（record 插件）/ 播放（just_audio 插件） | `asr.dart` / `tts_audio.dart` | ✅ 插件均支持 iOS，需配置权限文案与音频会话 |
 | 配置与历史存储（JSON，app 文档目录） | `lib/core.dart` | ✅ 复用（iOS 沙盒路径由 path_provider 自动适配） |
-| APK 的外壳工程（android/） | `Android 手机版/android/` | ❌ iOS 不用，但可参照其 Manifest 权限/配置 |
+| APK 的外壳工程（android/） | `手机版（Android + iOS）/android/` | ❌ iOS 不用，但可参照其 Manifest 权限/配置 |
 | MediaCodec 静音裁剪（Kotlin） | `android/.../MainActivity.kt` | ❌ 需 iOS 版（Swift，见 §4.3） |
 
 ---
@@ -66,10 +66,10 @@
 ### 4.1 环境准备（一次性）
 - [ ] **Mac**：macOS（较新版本）+ **Xcode 最新版**（2026 年 App Store 提交要求新 SDK；在 App Store 免费下载，约 10–15GB）
 - [ ] CocoaPods（`sudo gem install cocoapods` 或 brew）
-- [ ] 在 `Android 手机版` 工程执行：`flutter create --platforms ios .`（生成 `ios/`，不改任何现有代码）
-- [ ] `ios/Podfile` 设定 `platform :ios, '13.0'`（或至少不低于 sherpa_onnx / record / just_audio 要求的最低版本）
+- [x] ~~在工程执行 `flutter create --platforms ios .`~~ **已在 Windows 上生成 `ios/`**（不改任何现有代码）
+- [ ] （在 Mac 上首次 `pod install` 时）确认 `ios/Podfile` 的 `platform :ios, '15.0'`（工程模板默认的最低版本是 15.0，与计划一致）
 - [ ] 首次 `flutter build ios --no-codesign` 验证无签名能编译通过（可先用云 Mac 跑）
-- [ ] 建议顺手把文件夹从「Android 手机版」改名为「手机版（Android + iOS）」（可选，不影响功能）
+- [x] 文件夹已统一命名为「手机版（Android + iOS）」（同时包含 android/ 与 ios/）
 
 ### 4.2 账号、签名与分发
 - [ ] 注册 **Apple Developer Program**（个人，$99/年；需 Apple ID、双重认证、身份证信息用于个人开发者身份校验）
@@ -78,17 +78,18 @@
 - [ ] 免费 Apple ID 只能装自己设备、**7 天过期**，仅适合最早 1 周内验证；正式开发用付费账号
 
 ### 4.3 代码改动（预估 2–4 个文件）
-1. **`ios/Runner/AppDelegate.swift`**：注册 MethodChannel `enspeak/audio`，实现 `trimMp3`（对应 Android 的 `MainActivity.kt`）：
+1. ✅ **`ios/Runner/AppDelegate.swift`（已写好，待 Mac 上编译验证）**：注册 MethodChannel `enspeak/audio`，实现 `trimMp3`（对应 Android 的 `MainActivity.kt`）与 `audioMode`：
    - 用 AVFoundation 解码 MP3 → 16bit PCM；
    - 与 Android 完全一致的裁剪逻辑：阈值 260、有声音首尾各留 30ms、写 WAV（PCM16，采样率/声道沿用原音频）；
    - 返回 WAV 路径给 Dart；失败返回 null（Dart 端已有回退：直接播原 MP3）。
-2. **`ios/Runner/Info.plist`**：
+2. ✅ **`ios/Runner/Info.plist`（已配置好）**：
    - `NSMicrophoneUsageDescription`：「EN Speak 需要使用麦克风，把你说的外语转成文字来进行口语练习。」
    - `NSLocalNetworkUsageDescription`：「用于连接你电脑上的 Ollama 本地模型（可选）。」
    - ATS：`NSAllowsLocalNetworking = true`（连局域网 Ollama/http 自定义接口需要）
    - `CFBundleDisplayName = EN Speak`，仅竖屏（或允许竖屏+横屏，与 Android 一致）
-3. **音频会话**：录音前设置 `AVAudioSession` 类别并强制外放；监听中断（来电/闹钟）停止录音并回空闲；`record` 插件部分已处理，需要补外放与中断处理。
-4. **`.dart` 侧**：目前预计 **0 改动或极小改动**（如检测 `Platform.isIOS` 走同一套逻辑即可）。
+3. ✅ **音频会话（已接入）**：Android 端 Dart 在「开始录音 / 开始朗读」时调用 `AudioTrim.setMode('record' / 'playback')`（iOS 走 `AppDelegate` 的 `audioMode`：录音 = `.playAndRecord + .defaultToSpeaker` 强制外放；朗读 = `.playback`，不受静音拨片影响）。⚠️ 来电/闹钟中断恢复：首版未专门处理，需在真机验收时观察（见 §4.6）。
+4. ✅ **`.dart` 侧（已完成，Windows 上 `flutter analyze` 无 error）**：`lib/services/audio_trim.dart` 增加 `AudioTrim.setMode()`（仅 iOS 生效，Android 忽略），在 TtsSpeaker 播放前与对话/语音页点麦克风时调用。
+5. ✅ **Bundle ID / 图标 / 显示名（已配置）**：`com.enspeak.enspeak`（RunnerTests 同名后缀）、`CFBundleDisplayName = EN Speak`、AppIcon 全部尺寸由桌面版图标生成（无透明通道、1024 满铺）。
 
 ### 4.4 上架审核专属准备（提前做，避免被打回）
 - [ ] **审核员演示可用性（最关键）**：Apple 审核员拿到的是干净安装，没有你的 DeepSeek Key → 体验不到核心对话。两种方案二选一：
@@ -119,6 +120,48 @@
 - **想完全 0 费用 → 路线 A（免费 Apple ID + 自己的/借的 Mac）**，代价是 **7 天重签一次**（只重装，不用改代码，几分钟）。
 - **不想每周折腾 → 路线 B（$99/年 + TestFlight）**：不上架、不审核，**每 90 天上传一次**即可；且上传后可用 iPhone 上的 TestFlight 直接装，**不要求本地 Mac 连手机**（云 Mac 也能完成）。
 - 无论哪条路，**编译都需要 Mac（本地或云 Mac）**——iOS 没有"Windows 直接装"的官方途径。
+
+### 4.6 路线 A：免费 Apple ID 签名（0 费用、不上架）——Mac 上操作步骤
+
+> 详细版另见 `iOS 路线A 免费签名安装指南（Mac 照着做）.md`。这里写要点。
+
+1. **Mac 准备**：装 Xcode（App Store 免费）→ 打开一次同意协议 → `sudo xcodebuild -runFirstLaunch`；安装 CocoaPods：`brew install cocoapods`（或 `sudo gem install cocoapods`）。
+2. **拿到工程**：把 `D:\EN Speak\手机版（Android + iOS）` 整个文件夹拷到 Mac（或 `git clone` 仓库）。
+3. **首次编译**：
+   ```bash
+   cd "手机版（Android + iOS）"
+   flutter pub get
+   cd ios && pod install && cd ..
+   ```
+   （首次会下载 iOS 插件与 sherpa_onnx iOS 库；若 bundle id 冲突/被占用，改 `ios/Runner.xcodeproj` 的 `PRODUCT_BUNDLE_IDENTIFIER` 为 `com.<你的名字>.enspeak`）
+4. **Xcode 打开** `ios/Runner.xcworkspace` → 选中 **Runner** target → **Signing & Capabilities** → 勾 **Automatically manage signing** → Team 选 **Personal Team（你的免费 Apple ID，需在 Xcode → Settings → Accounts 先添加）** → 插上 iPad/iPhone（数据线，选中设备）；如提示 "Developer Mode"，在设备「设置 → 隐私与安全性 → 开发者模式」打开并重启，再在设备「设置 → 通用 → VPN与设备管理」信任你的开发者证书。
+5. **运行**：Xcode 点 ▶（或终端 `flutter run --release -d <设备>`；要好看日志用 `flutter run --profile -d <设备>`），装到 iPad 先验证，再装 iPhone。
+6. **7 天续期**：到期 App 打不开 → 连回 Mac，Xcode 再点一次 ▶（或 `flutter run --release`）覆盖安装即可，数据保留，不用改代码。**别删 App**（删了要重填 Key 和重新下模型）。
+7. **注意**：免费账号同时安装的 App 数和可注册设备数有限（自己 1–3 台设备够用）；`bundle id` 需全局唯一（可用 `com.haierxion.enspeak` 之类）。
+
+### 4.7 ⭐ iOS 重点验收：段落停顿 & 初始语音加载（用户特别要求）
+
+这两个问题在 Android 上已经修过两轮（① 每句新建 WebSocket 握手 → 改持久连接；② edge-tts 自带 ~0.2s 首静音 + ~0.8s 尾静音 → 原生解码裁剪；③ 等整条回复流完才朗读 → 流式逐句合成）。**iOS 上必须重新验收**，因为音频裁剪换成了 Swift 版、音频会话也不同：
+
+**测试准备（Xcode 控制台或 `flutter run --profile` 日志里看 `[TTS]` 行）**
+- 设置 → 语速 +15%、句间停顿 **0.08s** → 发一条会得到多句回复的消息（如自由对话里发 `I goed to the park yesterday and I see a big dog. What about your day?`）
+- 听感对照：再把句间停顿改成 **0.50s**，重发一条，听两句之间的停顿是否明显变长
+- 再改语速 **-20%** 与 **+30%** 各听一次
+
+**期望的日志与数值（与 Android 版一致）**
+| 检查点 | 期望 |
+|---|---|
+| 读取设置 | `[TTS] session start rate=15% gap=80ms voice=...`（gap 跟随你设的秒数×1000） |
+| 静音裁剪 | `[TTS] synth ok ...ms (xxch, trim xxms) "..."` —— 没有 `FAILED`；trim 耗时约 50–200ms（AVFoundation 解码） |
+| 首句加载 | `[TTS] first audio start at ≈ 800–1500ms`（从回复开始流式到达算起；iPhone 上 ≤ 2000ms 为正常，Wi-Fi 下更快；比 Android 旧版 6–10s 大幅降低） |
+| 句间停顿 | `sentence #N done at Xms, gap 80ms` → 下一条 `play #N+1 begin at ≈ X+80+~100ms`；gap 改 500ms 时 `play` 时间相应推迟约 420ms |
+| 语速 | 同一句在 -20% 与 +30% 下听感明显变快/变慢（音频时长差约 1.5 倍） |
+| 静音裁剪是否真生效 | 若 Swift 裁剪失败（日志出现 `trim ... FAILED` 或 `trim_failed`）→ 会退回播原 MP3，此时句间又会多 ~0.9s 静音 → 必须排查 `AppDelegate.swift` 的 AVFoundation 实现 |
+
+**iOS 额外听感检查**
+- iPhone 侧面**静音拨片打开**时：朗读仍有声音（`.playback` 生效）；如果没声 → 检查 `audioMode('playback')` 是否被调用。
+- 点麦克风说话：提示音/朗读必须从**扬声器**出声而不是听筒小音量（`.defaultToSpeaker` 生效）。
+- 录音中点说话、播报中打断：不应叠音。
 
 ---
 
@@ -327,8 +370,8 @@
 3. **上架区域**：先非中国大陆区上架 + TestFlight（最快），中国大陆区等备案 —— 默认这样。
 4. **审核测试 Key**：用单独建一个 DeepSeek Key（低额度、仅审核用）放在审核备注里 —— 默认这样。
 5. **应用名/包名**：显示名 `EN Speak`，Bundle ID `com.enspeak.enspeak` —— 默认这样。
-6. **工程组织**：在现有「Android 手机版」Flutter 工程里加 `ios/`（一套代码两平台），需要时把文件夹改名「手机版」—— 默认这样。
-7. **最低系统版本**：iOS 14 或 15+（覆盖绝大多数在用 iPhone）—— 默认 iOS 14+（按插件要求可上调到 15）。
+6. **工程组织**：在现有「手机版（Android + iOS）」Flutter 工程里加 `ios/`（一套代码两平台），需要时把文件夹改名「手机版」—— 默认这样。
+7. **最低系统版本**：iOS 15+（Flutter 3.50 模板默认 `IPHONEOS_DEPLOYMENT_TARGET = 15.0`，保留 15.0）。
 8. **iPad 的用途**：仅作为开发期测试机（验证功能/音频/原生裁剪/识别）；正式目标 iPhone，不做 iPad 大屏适配；上架只勾 iPhone —— 已按此写入计划书 §5.1。
 
 ---

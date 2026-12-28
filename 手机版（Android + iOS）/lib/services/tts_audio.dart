@@ -251,6 +251,7 @@ class TtsSpeaker {
 
   /// 开始一次流式朗读会话：边收文字边 addText，结束时 close()
   TtsSession startSession(AppState st, {void Function()? onFirstAudio}) {
+    AudioTrim.setMode('playback'); // iOS：朗读走 .playback 类别（不受静音拨片影响）
     final gen = ++_gen;
     final s = TtsSession._(this, st, gen, onFirstAudio: onFirstAudio);
     _current = s;
