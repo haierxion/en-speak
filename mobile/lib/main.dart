@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core.dart';
 import 'globals.dart';
+import 'services/tts_audio.dart';
 import 'pages/chat_page.dart';
 import 'pages/scenarios_page.dart';
 import 'pages/settings_page.dart';
@@ -12,6 +13,10 @@ Future<void> main() async {
   final st = AppState();
   await st.init();
   gState = st;
+  // 预热朗读连接（提前握手，第一句语音更快出声）
+  if (st.cfg['autoplay'] == true) {
+    TtsService.warm((st.cfg['voice'] ?? '').toString());
+  }
   runApp(EnSpeakApp(st: st));
 }
 

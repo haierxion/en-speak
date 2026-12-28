@@ -108,6 +108,7 @@ class _VoicePageState extends State<VoicePage> {
       return;
     }
     await gTts.stop();
+    if (st.cfg['autoplay'] == true) TtsService.ensureConnected();
     try {
       await gRec.start(st.tmpDir);
       _recSec = 0;
@@ -126,17 +127,38 @@ class _VoicePageState extends State<VoicePage> {
     if (!mounted) return;
     setState(() => _thinking = true);
     final buf = StringBuffer();
+    TtsSession? tts;
     try {
       await for (final d in LlmService.chatStream(st)) {
         buf.write(d);
+        if (tts == null && st.cfg['autoplay'] == true) {
+          tts = gTts.startSession(st, onFirstAudio: () {
+            if (mounted) setState(() {});
+          });
+          if (mounted) {
+            setState(() {
+              _speaking = true;
+              _thinking = false;
+            });
+          }
+        }
+        tts?.addText(d);
       }
       final full = buf.toString().trim();
-      if (full.isEmpty) throw LlmException(st.tr('AI 没有返回内容', 'The AI returned nothing'));
+      if (full.isEmpty) {
+        tts?.close();
+        throw LlmException(st.tr('AI 没有返回内容', 'The AI returned nothing'));
+      }
       st.msgs.add({'role': 'assistant', 'content': full});
       await st.saveHistory();
-      if (!mounted) return;
+      if (!mounted) {
+        tts?.close();
+        return;
+      }
       setState(() => _thinking = false);
-      if (st.cfg['autoplay'] == true) {
+      if (tts != null) {
+        tts.close();
+      } else if (st.cfg['autoplay'] == true) {
         setState(() => _speaking = true);
         gTts.speak(st, full, onFirstAudio: () {
           if (mounted) setState(() {});
@@ -145,8 +167,12 @@ class _VoicePageState extends State<VoicePage> {
         });
       }
     } catch (e) {
+      tts?.close();
       if (!mounted) return;
-      setState(() => _thinking = false);
+      setState(() {
+        _thinking = false;
+        _speaking = false;
+      });
       showToast(context, e.toString(), error: true);
     }
   }

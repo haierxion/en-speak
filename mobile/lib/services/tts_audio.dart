@@ -2,34 +2,232 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:edge_tts/edge_tts.dart' as edge;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:just_audio/just_audio.dart';
 
 import '../core.dart';
 import '../prompts.dart';
+import 'edge_tts_client.dart';
 
-/// 微软 Edge 神经语音合成（内置 edge_tts 包已打上 Sec-MS-GEC v2 补丁）
+/// 微软 Edge 神经语音合成（持久 WebSocket 连接：和桌面版一样握手一次反复用）
 class TtsService {
-  static Future<Uint8List> synth(String text, String voice, int ratePercent) async {
-    final rate = '${ratePercent >= 0 ? '+' : ''}$ratePercent%';
-    final comm = edge.Communicate(text: text, voice: voice, rate: rate, pitch: '+0Hz', volume: '+0%');
-    final bytes = await comm.toBytes().timeout(const Duration(seconds: 30));
-    if (bytes.isEmpty) throw Exception('朗读没有返回音频');
-    return bytes;
+  static final EdgeTtsClient _client = EdgeTtsClient();
+
+  static Future<Uint8List> synth(String text, String voice, int ratePercent) {
+    return _client.synth(text, voice, ratePercent);
+  }
+
+  /// 预热：提前连上朗读服务，省掉第一句的握手时间
+  static Future<void> warm(String voice) => _client.warm(voice);
+
+  /// 确保朗读连接在线（用户开始打字 / 开始录音时调用，避免发送时才发现连接已断）
+  static Future<void> ensureConnected() => _client.ensureConnected();
+}
+
+/// 一次朗读会话：边收流式文字边切句 → 立即合成（并发预取）→ 按顺序播放，句间按 sentence_gap 停顿
+class TtsSession {
+  final TtsSpeaker speaker;
+  final AppState st;
+  final int gen;
+  final void Function()? onFirstAudio;
+  final String langId;
+  final String voice;
+  final int ratePercent;
+  final int gapMs;
+
+  final StringBuffer _buf = StringBuffer();
+  final List<Future<String>> _audioFutures = [];
+  final List<MapEntry<String, Completer<String>>> _synthQueue = [];
+  final List<Completer<void>> _waiters = [];
+  int _inflight = 0;
+  bool _closed = false;
+  bool _firstPlayed = false;
+  final DateTime _t0 = DateTime.now();
+  int _logMs() => DateTime.now().difference(_t0).inMilliseconds;
+
+  TtsSession._(this.speaker, this.st, this.gen, {this.onFirstAudio})
+      : langId = st.aiLang,
+        voice = (st.cfg['voice'] ?? '').toString(),
+        ratePercent = int.tryParse('${st.cfg['rate']}') ?? 15,
+        gapMs = ((double.tryParse('${st.cfg['sentence_gap']}') ?? 0.10) * 1000).round() {
+    debugPrint('[TTS] session start rate=$ratePercent% gap=${gapMs}ms voice=$voice');
+  }
+
+  void _notify() {
+    for (final w in _waiters) {
+      if (!w.isCompleted) w.complete();
+    }
+    _waiters.clear();
+  }
+
+  Future<void> _waitChange() {
+    final c = Completer<void>();
+    _waiters.add(c);
+    return c.future;
+  }
+
+  /// 收到一段流式文字（老师回复的增量）
+  void addText(String delta) {
+    if (_closed || delta.isEmpty) return;
+    _buf.write(delta);
+    _drain(flush: false);
+  }
+
+  /// 文字流结束
+  void close() {
+    if (_closed) return;
+    _drain(flush: true);
+    _closed = true;
+    _notify();
+  }
+
+  /// 中止（切换/打断时）
+  void abort() {
+    _closed = true;
+    _notify();
+  }
+
+  void _drain({required bool flush}) {
+    var text = _buf.toString();
+    while (text.isNotEmpty) {
+      final idx = _boundary(text, flush: flush);
+      if (idx <= 0) break;
+      final raw = text.substring(0, idx);
+      text = text.substring(idx);
+      _consume(raw);
+    }
+    _buf
+      ..clear()
+      ..write(text);
+  }
+
+  /// 找第一个完整句子/行的结束位置（含结尾字符）；flush=true 时把剩余全部吐出
+  int _boundary(String s, {required bool flush}) {
+    for (int i = 0; i < s.length; i++) {
+      final ch = s[i];
+      if (ch == '\n') return i + 1;
+      if ('。！？؟'.contains(ch)) return i + 1;
+      if ('.!?'.contains(ch)) {
+        if (i + 1 < s.length) {
+          final nx = s[i + 1];
+          if (nx == '\n' || nx == ' ' || nx == '\t') return i + 2;
+        } else if (flush) {
+          return i + 1;
+        }
+      }
+    }
+    if (flush) return s.length;
+    return -1;
+  }
+
+  /// 一句原文 → ttsClean（去 markdown / Fix→Correction / 跳过 Note 和中文解释）→ 入队合成
+  void _consume(String raw) {
+    final cleaned = ttsClean(raw, langId);
+    if (cleaned.trim().isEmpty) return;
+    for (final s in splitSentences(cleaned)) {
+      final c = Completer<String>();
+      _synthQueue.add(MapEntry(s, c));
+      _audioFutures.add(c.future);
+    }
+    if (_audioFutures.isNotEmpty) _notify();
+    _pump();
+  }
+
+  void _pump() {
+    while (_inflight < 3 && _synthQueue.isNotEmpty) {
+      final item = _synthQueue.removeAt(0);
+      _inflight++;
+      final t = _logMs();
+      TtsService.synth(item.key, voice, ratePercent).then((bytes) async {
+        try {
+          final f = File('${st.tmpDir}/tts_${DateTime.now().microsecondsSinceEpoch}.mp3');
+          await f.writeAsBytes(bytes, flush: true);
+          final short = item.key.length > 28 ? item.key.substring(0, 28) : item.key;
+          debugPrint('[TTS] synth ok ${_logMs() - t}ms (${item.key.length}ch) "$short…"');
+          if (!item.value.isCompleted) item.value.complete(f.path);
+        } catch (e) {
+          debugPrint('[TTS] write fail: $e');
+          if (!item.value.isCompleted) item.value.complete('');
+        }
+      }).catchError((e) {
+        debugPrint('[TTS] synth fail ${_logMs() - t}ms: $e');
+        if (!item.value.isCompleted) item.value.complete('');
+      }).whenComplete(() {
+        _inflight--;
+        _pump();
+      });
+    }
+  }
+
+  Future<void> run() async {
+    final player = speaker._player;
+    try {
+      int index = 0;
+      while (true) {
+        // 等下一句出现（或流结束）
+        while (index >= _audioFutures.length && !_closed) {
+          await _waitChange();
+        }
+        if (gen != speaker._gen) break;
+        if (index >= _audioFutures.length && _closed) break;
+        final path = await _audioFutures[index];
+        if (gen != speaker._gen) break;
+        index++;
+        if (path.isEmpty) continue;
+        try {
+          await player.setFilePath(path);
+          if (gen != speaker._gen) break;
+          if (!_firstPlayed) {
+            _firstPlayed = true;
+            debugPrint('[TTS] first audio start at ${_logMs()}ms');
+            onFirstAudio?.call();
+          }
+          await player.play();
+          // 等这一句播完（或被打断）
+          var waited = 0;
+          while (gen == speaker._gen) {
+            if (player.processingState == ProcessingState.completed) break;
+            await Future.delayed(const Duration(milliseconds: 50));
+            waited += 50;
+            if (waited > 120000) break;
+          }
+        } catch (e) {
+          debugPrint('[TTS] play err: $e');
+        }
+        if (gen != speaker._gen) break;
+        final moreComing = index < _audioFutures.length || !_closed;
+        if (moreComing) {
+          debugPrint('[TTS] sentence #$index done, gap ${gapMs}ms');
+          await Future.delayed(Duration(milliseconds: gapMs));
+        }
+      }
+    } finally {
+      if (gen == speaker._gen) {
+        speaker._busy = false;
+        speaker.onStateChanged?.call();
+      }
+      try {
+        await player.stop();
+      } catch (_) {}
+      debugPrint('[TTS] run end at ${_logMs()}ms');
+    }
   }
 }
 
-/// 逐句朗读播放器：边合成边播放（预取下一句），句间按 sentence_gap 停顿；可随时打断
+/// 朗读播放器
 class TtsSpeaker {
   final AudioPlayer _player = AudioPlayer();
   int _gen = 0;
   bool _busy = false;
+  TtsSession? _current;
   void Function()? onStateChanged;
 
   bool get busy => _busy;
 
   Future<void> stop() async {
     _gen++;
+    _current?.abort();
+    _current = null;
     try {
       await _player.stop();
     } catch (_) {}
@@ -39,72 +237,27 @@ class TtsSpeaker {
     }
   }
 
-  /// 朗读一段老师回复（自动清洗 + 切句）。onFirstAudio：第一句开始播放时回调
-  Future<void> speak(AppState st, String rawText, {void Function()? onFirstAudio}) async {
-    final langId = st.aiLang;
-    final cleaned = ttsClean(rawText, langId);
-    final sentences = splitSentences(cleaned);
-    if (sentences.isEmpty) return;
-    final voice = (st.cfg['voice'] ?? '').toString();
-    final rate = int.tryParse('${st.cfg['rate']}') ?? 15;
-    final gapMs = ((double.tryParse('${st.cfg['sentence_gap']}') ?? 0.10) * 1000).round();
-    final myGen = ++_gen;
-    await _player.stop();
+  /// 开始一次流式朗读会话：边收文字边 addText，结束时 close()
+  TtsSession startSession(AppState st, {void Function()? onFirstAudio}) {
+    final gen = ++_gen;
+    final s = TtsSession._(this, st, gen, onFirstAudio: onFirstAudio);
+    _current = s;
     _busy = true;
     onStateChanged?.call();
-
-    Future<String> synthToFile(int i) async {
-      try {
-        final bytes = await TtsService.synth(sentences[i], voice, rate);
-        final f = File('${st.tmpDir}/tts_${DateTime.now().microsecondsSinceEpoch}_$i.mp3');
-        await f.writeAsBytes(bytes, flush: true);
-        return f.path;
-      } catch (_) {
-        return '';
-      }
-    }
-
-    final futures = <Future<String>>[];
-    final prefetch = 2;
-    for (int i = 0; i < sentences.length && i < prefetch; i++) {
-      futures.add(synthToFile(i));
-    }
-    var played = false;
     try {
-      for (int i = 0; i < sentences.length; i++) {
-        if (myGen != _gen) return;
-        final path = await futures[i];
-        if (i + prefetch < sentences.length) futures.add(synthToFile(i + prefetch));
-        if (myGen != _gen) return;
-        if (path.isEmpty) continue;
-        try {
-          await _player.setFilePath(path);
-          if (myGen != _gen) return;
-          if (!played) {
-            played = true;
-            onFirstAudio?.call();
-          }
-          await _player.play();
-          // 等这一句播完（或被打断）
-          var waited = 0;
-          while (myGen == _gen) {
-            if (_player.processingState == ProcessingState.completed) break;
-            await Future.delayed(const Duration(milliseconds: 70));
-            waited += 70;
-            if (waited > 90000) break;
-          }
-        } catch (_) {}
-        if (myGen != _gen) return;
-        if (i < sentences.length - 1) await Future.delayed(Duration(milliseconds: gapMs));
-      }
-    } finally {
-      if (myGen == _gen) {
-        _busy = false;
-        onStateChanged?.call();
-      }
-      try {
-        await _player.stop();
-      } catch (_) {}
-    }
+      _player.stop();
+    } catch (_) {}
+    s.run().whenComplete(() {
+      if (identical(_current, s)) _current = null;
+    });
+    return s;
+  }
+
+  /// 一次性朗读一段老师回复（朗读按钮 / 不自动朗读时的兜底）
+  Future<void> speak(AppState st, String rawText, {void Function()? onFirstAudio}) async {
+    final s = startSession(st, onFirstAudio: onFirstAudio);
+    s.addText(rawText);
+    s.close();
+    await Future<void>.delayed(const Duration(milliseconds: 80));
   }
 }

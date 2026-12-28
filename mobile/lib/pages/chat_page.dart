@@ -25,6 +25,7 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   final TextEditingController _input = TextEditingController();
+  final FocusNode _inputFocus = FocusNode();
   final ScrollController _scroll = ScrollController();
   bool _recording = false;
   int _recSec = 0;
@@ -40,8 +41,20 @@ class _ChatPageState extends State<ChatPage> {
   AppState get st => gState;
 
   @override
+  void initState() {
+    super.initState();
+    // 用户点输入框准备打字时，提前确保朗读连接在线
+    _inputFocus.addListener(() {
+      if (_inputFocus.hasFocus && gState.cfg['autoplay'] == true) {
+        TtsService.ensureConnected();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _recTimer?.cancel();
+    _inputFocus.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -73,9 +86,15 @@ class _ChatPageState extends State<ChatPage> {
     });
     _scrollToBottom(force: true);
     final buf = StringBuffer();
+    // 流式朗读：老师文字还在流式输出时，出现第一句就立刻合成播放（大幅缩短首句等待）
+    TtsSession? tts;
     try {
       await for (final d in LlmService.chatStream(st)) {
         buf.write(d);
+        if (tts == null && st.cfg['autoplay'] == true) {
+          tts = gTts.startSession(st);
+        }
+        tts?.addText(d);
         if (!mounted) break;
         setState(() {
           _thinking = false;
@@ -85,20 +104,29 @@ class _ChatPageState extends State<ChatPage> {
         _scrollToBottom();
       }
       final full = buf.toString().trim();
-      if (full.isEmpty) throw LlmException(st.tr('AI 没有返回内容', 'The AI returned nothing'));
+      if (full.isEmpty) {
+        tts?.close();
+        throw LlmException(st.tr('AI 没有返回内容', 'The AI returned nothing'));
+      }
       st.msgs.add({'role': 'assistant', 'content': full});
       await st.saveHistory();
-      if (!mounted) return;
+      if (!mounted) {
+        tts?.close();
+        return;
+      }
       setState(() {
         _thinking = false;
         _streaming = false;
         _streamText = '';
       });
       _scrollToBottom();
-      if (st.cfg['autoplay'] == true) {
+      if (tts != null) {
+        tts.close();
+      } else if (st.cfg['autoplay'] == true) {
         gTts.speak(st, full);
       }
     } catch (e) {
+      tts?.close();
       if (!mounted) return;
       setState(() {
         _thinking = false;
@@ -161,6 +189,7 @@ class _ChatPageState extends State<ChatPage> {
       return;
     }
     await gTts.stop();
+    if (st.cfg['autoplay'] == true) TtsService.ensureConnected();
     try {
       await gRec.start(st.tmpDir);
       _recSec = 0;
@@ -798,6 +827,7 @@ class _ChatPageState extends State<ChatPage> {
           Expanded(
             child: TextField(
               controller: _input,
+              focusNode: _inputFocus,
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.send,
