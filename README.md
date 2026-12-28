@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)](#-下载安装)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](#-从源码运行)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/haierxion/english-speaking-practice/releases)
+[![Release](https://img.shields.io/badge/release-v1.1.0-blue)](https://github.com/haierxion/english-speaking-practice/releases)
 
 [⬇️ 下载安装](#-下载安装) · [✨ 功能亮点](#-为什么用它) · [🗺 版本路线](#-roadmap) · [❓ 常见问题](#-faq) · [🧑‍💻 源码运行](#-从源码运行)
 
@@ -149,24 +149,27 @@ Nice, sounds like you're a regular! ...
 
 ## 🗺 Roadmap
 
-**v1.0.0（当前）**
+**v1.0.0**
 - ✅ 桌面端（pywebview + WebView2）、本地 Whisper 识别（GPU 自动/CPU 回退）、edge-tts 朗读
 - ✅ 14 种语言、我的语言/AI 回答语言分开、5 种回答风格 + 推荐音色、母语解释
 - ✅ 9 系统情景 + 语音自由对话 + 自定义情景（AI 生成）
 - ✅ 10 家 AI 服务商、回复翻译、对话历史保存、中文/English 界面、浅色/深色主题
 - ✅ 完整版 / CPU 精简版打包，桌面快捷方式
 
-**v1.1（开发中，待打包发布）**
+**v1.1.0（当前）**
 - ✅ 自定义语气（内置 5 种风格之外）
 - ✅ 口语难度选择（CEFR A1–C2）
 - ✅ 结束对话 · 口语能力评分（CEFR 等级 + 五维评分 + 母语点评）
+- ✅ 默认语速 15% / 句间停顿 0.10s；标题栏精简（语速、停顿统一在设置里调）
+
+**v1.2（下一步）**
 - 🎙 录音自动断句（说完停顿自动结束，不用再点一次）
 - 📤 对话导出 / 导入（Markdown / JSON）
 - ⭐ 生词本 / 错句收藏，支持复习
 - 🖥 托盘最小化、开机自启、全局快捷键（如按住说话）
 - 🔔 自定义提示音 / 录音音量可视化改进
 
-**v1.2+**
+**v1.3+**
 - 🗣 发音评测（音素级打分、跟读对比）
 - 📚 情景课程化：每日目标、分级难度、学习统计
 - 🔊 更多语音引擎：OpenAI TTS / Azure 语音 / 本地离线 TTS
