@@ -193,6 +193,10 @@ button{font-family:inherit}
   cursor:pointer;transition:background .15s,color .15s,border-color .15s;box-shadow:var(--shadow-sm);
 }
 .ghost-btn:hover{background:var(--hover);color:var(--text);border-color:var(--red)}
+.eval-btn:hover{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent)}
+.eval-btn:disabled{opacity:.6;cursor:default}
+.row-edit{flex:none;width:24px;height:24px;border-radius:7px;border:none;background:transparent;color:var(--text-3);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.row-edit:hover{background:var(--hover);color:var(--accent-text)}
 /* ---------- 纯语音模式 ---------- */
 #voiceScreen{display:none;flex:1;min-height:0;flex-direction:row;align-items:stretch;gap:16px;padding:6px 22px 16px}
 body.voiconly #voiceScreen{display:flex}
@@ -523,6 +527,26 @@ textarea.input{resize:vertical;min-height:66px;line-height:1.5;font-family:inher
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(99,102,241,.5)}
 .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
 
+/* ---------- 口语评估弹窗 ---------- */
+.eval-top{display:flex;gap:16px;align-items:center}
+.eval-ring{flex:none;width:86px;height:86px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:conic-gradient(var(--accent) calc(var(--p,0)*1%), var(--accent-soft) 0);position:relative}
+.eval-ring::before{content:'';position:absolute;inset:7px;background:var(--panel);border-radius:50%}
+.eval-ring span{position:relative;font-size:24px;font-weight:800;color:var(--text);line-height:1;font-variant-numeric:tabular-nums}
+.eval-ring small{position:relative;font-size:10px;color:var(--text-3);margin-top:3px}
+.eval-band{font-size:15px;font-weight:700;color:var(--text)}
+.eval-band b{display:inline-block;margin:0 4px;padding:1px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent-text);font-size:15px}
+.eval-sub{font-size:12px;color:var(--text-3);margin-top:4px}
+.eval-summary{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--text-2)}
+.eval-scores{display:flex;flex-direction:column;gap:9px}
+.eval-score-row{display:grid;grid-template-columns:76px 1fr 32px;align-items:center;gap:10px;font-size:12.5px;color:var(--text-2)}
+.eval-score-row b{font-weight:700;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.eval-bar{height:7px;border-radius:6px;background:var(--panel-2);overflow:hidden}
+.eval-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.eval-sec h4{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--text)}
+.eval-sec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.eval-sec li{font-size:13px;line-height:1.55;color:var(--text-2)}
+
 /* ---------- Toast ---------- */
 #toasts{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{
@@ -578,6 +602,11 @@ textarea.input{resize:vertical;min-height:66px;line-height:1.5;font-family:inher
     <div class="lang-row" title="回答风格：老师说话的语气和用词（切换时自动换推荐音色）">
       <span class="lang-ico">🎭</span><span class="lang-tag">风格</span>
       <select id="styleSel" aria-label="回答风格"></select>
+      <button class="row-edit" id="toneEditBtn" title="自定义语气：告诉老师该用什么语气说话" aria-label="自定义语气">✎</button>
+    </div>
+    <div class="lang-row" title="口语难度（CEFR 欧洲语言共同参考框架）：A1 入门 → C2 精通，老师按该难度控制用词和句子复杂度">
+      <span class="lang-ico">📶</span><span class="lang-tag">难度</span>
+      <select id="levelSel" aria-label="口语难度"></select>
     </div>
     <nav id="scenarioList"></nav>
     <button class="sc-add" id="addScenarioBtn">＋ 新建自定义情景</button>
@@ -603,6 +632,10 @@ textarea.input{resize:vertical;min-height:66px;line-height:1.5;font-family:inher
         </div>
       </div>
       <div class="h-right">
+        <button class="ghost-btn eval-btn" id="evalBtn" title="结束本次对话，按 CEFR 标准给口语能力打分并点评">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+          结束并评分
+        </button>
         <button class="ghost-btn" id="clearBtn" title="清空本局对话">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           清空对话
@@ -868,6 +901,51 @@ textarea.input{resize:vertical;min-height:66px;line-height:1.5;font-family:inher
   </div>
 </div>
 
+<!-- 自定义语气弹窗 -->
+<div id="toneModal" class="modal">
+  <div class="modal-card" style="width:520px">
+    <div class="modal-head">
+      <h3>自定义语气</h3>
+      <button class="tb-btn" id="toneModalClose" title="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <section>
+        <div class="field">
+          <div class="field-label">语气名称 <span class="field-hint" style="margin:0">显示在风格下拉里，如：热情大哥</span></div>
+          <input class="input" id="toneName" placeholder="热情大哥" maxlength="20" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="field-label">语气描述 <span class="field-hint" style="margin:0">用中文告诉老师该怎么说话</span></div>
+          <textarea class="input" id="tonePrompt" rows="4" placeholder="像一个热情豪爽的东北大哥：说话直接、爱用俏皮话和口头禅，会开点无伤大雅的玩笑，同时认真帮我纠正错误、多鼓励我。" maxlength="600" spellcheck="false"></textarea>
+        </div>
+        <div class="field-hint">保存后立即生效；音色不会自动切换，可在「设置 → 老师的声音」里挑一个配这个语气的音色。</div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="toneCancelBtn">取消</button>
+      <button class="btn primary" id="toneSaveBtn">保存并使用</button>
+    </div>
+  </div>
+</div>
+
+<!-- 口语能力评估弹窗 -->
+<div id="evalModal" class="modal">
+  <div class="modal-card" style="width:560px">
+    <div class="modal-head">
+      <h3>📊 口语能力评估</h3>
+      <button class="tb-btn" id="evalClose" title="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="evalBody"></div>
+    <div class="modal-foot">
+      <button class="btn primary" id="evalOkBtn">继续练习</button>
+    </div>
+  </div>
+</div>
+
 <div id="toasts"></div>
 
 <script>
@@ -1021,6 +1099,23 @@ const EN = {
   '老师正在回复中，稍等一下再切换': 'The tutor is still replying — wait a moment before switching',
   '正在录音，请先结束录音再切换': 'Recording — stop the recording before switching',
   '设置已保存': 'Settings saved',
+  '结束并评分': 'End & score',
+  '结束本次对话，按 CEFR 标准给口语能力打分并点评': 'End this conversation and rate your speaking against the CEFR standard',
+  '口语难度': 'Speaking level',
+  '口语难度（CEFR 欧洲语言共同参考框架）：A1 入门 → C2 精通，老师按该难度控制用词和句子复杂度': 'Speaking level (CEFR A1–C2): the tutor adapts vocabulary and sentence complexity',
+  '自定义语气': 'Custom tone',
+  '自定义语气：告诉老师该用什么语气说话': 'Custom tone: tell the tutor how to talk',
+  '语气名称': 'Tone name',
+  '显示在风格下拉里，如：热情大哥': 'Shown in the style dropdown, e.g. Enthusiastic Buddy',
+  '语气描述': 'Tone description',
+  '用中文告诉老师该怎么说话': 'Describe in your own words how the tutor should talk',
+  '热情大哥': 'Enthusiastic Buddy',
+  '像一个热情豪爽的东北大哥：说话直接、爱用俏皮话和口头禅，会开点无伤大雅的玩笑，同时认真帮我纠正错误、多鼓励我。': 'Like a warm, outgoing big brother: direct, playful slang and catchphrases, light-hearted jokes — while still correcting my mistakes carefully and encouraging me.',
+  '保存后立即生效；音色不会自动切换，可在「设置 → 老师的声音」里挑一个配这个语气的音色。': 'Takes effect immediately after saving. The voice is not changed automatically — pick a matching voice in Settings → Tutor voice.',
+  '保存并使用': 'Save & use',
+  '📊 口语能力评估': '📊 Speaking evaluation',
+  '继续练习': 'Keep practising',
+  '关闭': 'Close',
   '连接 Ollama…': 'Connecting to Ollama…',
   '无法开始下载': 'Cannot start the download',
   '下载完成 ✓  已安装，可点击选用': 'Download complete ✓  installed, click to use',
@@ -1091,6 +1186,8 @@ let CFG = {};
 let SCENARIOS = [], CUSTOM = [], VOICES = [], WHISPER_SIZES = [];
 let LANGUAGES = [];                 // 语言列表（含各语言音色）
 let STYLES = [];                    // 回答风格列表（语气 + 推荐音色）
+let LEVELS = [];                    // 口语难度列表（CEFR：auto、A1–C2）
+let evaluating = false;             // 正在评估口语能力
 let OPENERS = {};                   // 当前语言下内置情景的本地化开场白 {情景id: 文本}
 let SCNAMES = {};                   // 当前练习语言下内置情景的翻译名 {情景id: 文本}
 let scEditing = null;               // 正在编辑的自定义情景 id（null = 新建）
@@ -1355,11 +1452,25 @@ function syncLangUI(){
     : '输入' + (userLang().say || '英语') + '句子，按 Enter 发送…';
   const ss = $('styleSel');
   if (ss){
-    ss.innerHTML = STYLES.map(st => `<option value="${esc(st.id)}">${st.icon || ''} ${esc(isEn() ? (st.en || st.name) : st.name)}</option>`).join('');
+    const cs = CFG.custom_style || {};
+    const cname = (cs.name || '').trim();
+    const opts = STYLES.map(st => `<option value="${esc(st.id)}">${st.icon || ''} ${esc(isEn() ? (st.en || st.name) : st.name)}</option>`);
+    opts.push(`<option value="custom">✍️ ${esc(cname || (isEn() ? 'Custom tone…' : '自定义语气…'))}</option>`);
+    ss.innerHTML = opts.join('');
     ss.value = CFG.style || 'casual';
+  }
+  const ls = $('levelSel');
+  if (ls && LEVELS.length){
+    ls.innerHTML = LEVELS.map(lv => `<option value="${esc(lv.id)}">${lv.icon || ''} ${esc(isEn() ? (lv.en || lv.name) : lv.name)}</option>`).join('');
+    ls.value = CFG.level || 'auto';
   }
 }
 async function onStyleChange(){
+  if ($('styleSel').value === 'custom'){
+    $('styleSel').value = CFG.style || 'casual';
+    openToneModal();
+    return;
+  }
   const r = JSON.parse(await api('set_style', $('styleSel').value));
   if (!r.ok){ syncLangUI(); return; }
   CFG = r.config;
@@ -1369,6 +1480,86 @@ async function onStyleChange(){
   if (r.voice_changed && r.voice_name) parts.push(isEn() ? ('voice: ' + r.voice_name) : ('推荐音色：' + r.voice_name));
   toast((isEn() ? 'Style: ' : '风格：') + parts.join(' · '), 'ok');
 }
+async function onLevelChange(){
+  const r = JSON.parse(await api('set_level', $('levelSel').value));
+  if (!r.ok){ syncLangUI(); return; }
+  CFG = r.config;
+  syncLangUI();
+  const lv = LEVELS.find(x => x.id === CFG.level) || {};
+  toast((isEn() ? 'Level: ' : '难度：') + (lv.icon || '') + ' ' + (isEn() ? (lv.en || lv.name || '') : (lv.name || '')), 'ok');
+}
+/* ---------- 自定义语气 ---------- */
+function openToneModal(){
+  const cs = CFG.custom_style || {};
+  $('toneName').value = cs.name || '';
+  $('tonePrompt').value = cs.prompt || '';
+  $('toneModal').classList.add('show');
+  setTimeout(() => { (cs.prompt ? $('toneName') : $('tonePrompt')).focus(); }, 60);
+}
+function closeToneModal(){ $('toneModal').classList.remove('show'); }
+async function saveCustomStyle(){
+  const name = $('toneName').value.trim();
+  const prompt = $('tonePrompt').value.trim();
+  if (!prompt){ toast(isEn() ? 'Please describe the tone first' : '请先写一下语气描述', 'warn'); $('tonePrompt').focus(); return; }
+  const r = JSON.parse(await api('set_custom_style', JSON.stringify({ name, prompt })));
+  if (!r.ok){ toast(r.error || t('保存失败'), 'error'); return; }
+  CFG = r.config;
+  closeToneModal();
+  syncLangUI();
+  const nm = (CFG.custom_style && CFG.custom_style.name) || (isEn() ? 'Custom tone' : '自定义语气');
+  toast((isEn() ? 'Style: ' : '风格：') + '✍️ ' + nm, 'ok');
+}
+/* ---------- 结束对话 · 口语能力评估（CEFR） ---------- */
+const EVAL_DIMS = [['grammar', '语法', 'Grammar'], ['vocabulary', '词汇', 'Vocabulary'], ['fluency', '流利度', 'Fluency'], ['naturalness', '自然表达', 'Naturalness'], ['interaction', '交流互动', 'Interaction']];
+async function onEvaluate(){
+  if (evaluating) return;
+  if (state === 'recording'){ toast(t('正在录音，请先结束录音'), 'warn'); return; }
+  if (isBusy()){ toast(t('老师正在回复中，稍等一下再切换'), 'warn'); return; }
+  stopAudio();
+  evaluating = true;
+  const btn = $('evalBtn');
+  btn.disabled = true;
+  const labelEl = btn.lastChild;
+  const oldLabel = labelEl && labelEl.nodeType === 3 ? labelEl.nodeValue : '';
+  if (labelEl && labelEl.nodeType === 3) labelEl.nodeValue = isEn() ? ' Evaluating…' : ' 评估中…';
+  try {
+    const r = JSON.parse(await api('evaluate_conversation'));
+    if (!r.ok){ toast(r.error || (isEn() ? 'Evaluation failed' : '评估失败'), 'error'); return; }
+    showEvalModal(r.report || {});
+  } catch(e){
+    toast((isEn() ? 'Evaluation failed: ' : '评估失败：') + e, 'error');
+  } finally {
+    evaluating = false;
+    btn.disabled = false;
+    if (labelEl && labelEl.nodeType === 3) labelEl.nodeValue = oldLabel;
+  }
+}
+function showEvalModal(rep){
+  const cefr = rep.cefr || '';
+  const lv = LEVELS.find(x => (x.code || '') === cefr) || {};
+  const bandName = isEn() ? (lv.en || cefr) : (lv.name || cefr);
+  const p = Math.max(0, Math.min(100, parseInt(rep.overall, 10) || 0));
+  const li = arr => (arr || []).map(x => `<li>${esc(x)}</li>`).join('');
+  const sc = rep.scores || {};
+  $('evalBody').innerHTML = `
+    <div class="eval-top">
+      <div class="eval-ring" style="--p:${p}"><span>${p}</span><small>${isEn() ? 'Overall' : '综合'}</small></div>
+      <div>
+        <div class="eval-band">${isEn() ? 'CEFR level' : 'CEFR 等级'} <b>${esc(bandName)}</b></div>
+        <div class="eval-sub">${isEn() ? 'Assessed against the CEFR (Common European Framework of Reference)' : '依据 CEFR 欧洲语言共同参考框架评估'}${rep.messages ? (isEn() ? ' · ' + rep.messages + ' learner turns' : ' · 共 ' + rep.messages + ' 句发言') : ''}</div>
+        ${rep.summary ? `<p class="eval-summary">${esc(rep.summary)}</p>` : ''}
+      </div>
+    </div>
+    <div class="eval-scores">${EVAL_DIMS.map(d => {
+      const v = Math.max(0, Math.min(100, parseInt(sc[d[0]], 10) || 0));
+      return `<div class="eval-score-row"><span>${isEn() ? d[2] : d[1]}</span><div class="eval-bar"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
+    }).join('')}</div>
+    ${(rep.strengths && rep.strengths.length) ? `<div class="eval-sec"><h4>✅ ${isEn() ? 'What you did well' : '做得好的地方'}</h4><ul>${li(rep.strengths)}</ul></div>` : ''}
+    ${(rep.improvements && rep.improvements.length) ? `<div class="eval-sec"><h4>💡 ${isEn() ? 'What to improve' : '可以提升的地方'}</h4><ul>${li(rep.improvements)}</ul></div>` : ''}
+    ${(rep.advice && rep.advice.length) ? `<div class="eval-sec"><h4>🚀 ${isEn() ? 'Next steps' : '下一步建议'}</h4><ul>${li(rep.advice)}</ul></div>` : ''}`;
+  $('evalModal').classList.add('show');
+}
+function closeEvalModal(){ $('evalModal').classList.remove('show'); }
 async function applyLanguageChange(){
   if (state === 'recording'){ toast(t('正在录音，请先结束录音'), 'warn'); syncLangUI(); return; }
   if (isBusy()){ toast(t('老师正在回复中，稍等一下再切换'), 'warn'); syncLangUI(); return; }
@@ -2272,6 +2463,16 @@ function bindUI(){
   $('userLangSel').addEventListener('change', applyLanguageChange);
   $('aiLangSel').addEventListener('change', applyLanguageChange);
   $('styleSel').addEventListener('change', onStyleChange);
+  $('levelSel').addEventListener('change', onLevelChange);
+  $('toneEditBtn').onclick = openToneModal;
+  $('toneModalClose').onclick = closeToneModal;
+  $('toneCancelBtn').onclick = closeToneModal;
+  $('toneSaveBtn').onclick = saveCustomStyle;
+  $('toneModal').addEventListener('mousedown', e => { if (e.target === $('toneModal')) closeToneModal(); });
+  $('evalBtn').onclick = onEvaluate;
+  $('evalClose').onclick = closeEvalModal;
+  $('evalOkBtn').onclick = closeEvalModal;
+  $('evalModal').addEventListener('mousedown', e => { if (e.target === $('evalModal')) closeEvalModal(); });
   const _ulb = $('vsUserLogBody');
   if (_ulb) _ulb.addEventListener('scroll', updateUserLogFade);
   $('vsMicBtn').onclick = onMic;
@@ -2321,6 +2522,7 @@ async function init(){
   VOICES = st.voices;
   LANGUAGES = st.languages || [];
   STYLES = st.styles || [];
+  LEVELS = st.levels || [];
   WHISPER_SIZES = st.whisper_sizes;
   PROVIDERS = st.providers || [];
   currentScenario = st.scenario || '0';

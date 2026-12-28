@@ -316,6 +316,37 @@ STYLES = [
 ]
 STYLE_MAP = {st["id"]: st for st in STYLES}
 
+# ---------------- 口语难度：CEFR 欧洲语言共同参考框架（国际通用的语言能力分级 A1–C2） ----------------
+LEVELS = [
+    {"id": "auto", "name": "自动（不限定）", "en": "Auto", "icon": "🪄", "code": "",
+     "desc": "不限定难度，老师按你的水平自然发挥", "desc_en": "No limit — the tutor adapts to you naturally", "prompt": ""},
+    {"id": "A1", "name": "A1 入门", "en": "A1 Beginner", "icon": "🌱", "code": "A1",
+     "desc": "能听懂/说出简单单词和短句：打招呼、自我介绍、点单",
+     "desc_en": "Simple words and short phrases: greetings, introductions, ordering",
+     "prompt": "CEFR level A1 (Beginner). Use only very common words and very short, simple sentences (present simple, basic questions). Speak slowly and clearly, repeat key words, ask one simple question at a time, and praise every effort. Focus corrections only on the most basic mistakes."},
+    {"id": "A2", "name": "A2 初级", "en": "A2 Elementary", "icon": "🌿", "code": "A2",
+     "desc": "能应付日常简单交流：购物、出行、日常作息",
+     "desc_en": "Simple everyday exchanges: shopping, travel, daily routines",
+     "prompt": "CEFR level A2 (Elementary). Use simple everyday vocabulary and short sentences about familiar topics (daily routine, shopping, travel, family). Use basic tenses (present, past, future) and clear questions. Speak at a moderate, clear pace; correct the main grammar and word-choice mistakes."},
+    {"id": "B1", "name": "B1 中级", "en": "B1 Intermediate", "icon": "🍀", "code": "B1",
+     "desc": "能就熟悉话题表达观点、描述经历，日常对话较自如",
+     "desc_en": "Express opinions and describe experiences on familiar topics",
+     "prompt": "CEFR level B1 (Intermediate). Use clear standard language about familiar topics (work, study, leisure, travel). Normal speaking pace, medium-length sentences, common connectors. Encourage the learner to give reasons and opinions; correct noticeable grammar and vocabulary mistakes."},
+    {"id": "B2", "name": "B2 中高级", "en": "B2 Upper-Intermediate", "icon": "🌳", "code": "B2",
+     "desc": "能流畅交流、参与讨论，理解较复杂的表达",
+     "desc_en": "Fluent discussion of most topics, including abstract ideas",
+     "prompt": "CEFR level B2 (Upper-Intermediate). Use natural, fairly fluent language with a good range of vocabulary, some idioms and varied structures. Discuss both concrete and abstract topics, ask for opinions with arguments, and correct errors that affect accuracy or naturalness."},
+    {"id": "C1", "name": "C1 高级", "en": "C1 Advanced", "icon": "🏔️", "code": "C1",
+     "desc": "能自如、灵活地表达复杂想法，用词精准、语域得当",
+     "desc_en": "Fluent, flexible and precise language for complex ideas",
+     "prompt": "CEFR level C1 (Advanced). Use fluent, sophisticated language: precise vocabulary, idioms, collocations, nuance and complex structures. Challenge the learner with nuanced follow-up questions and subtle corrections of word choice, register and style."},
+    {"id": "C2", "name": "C2 精通", "en": "C2 Proficient", "icon": "👑", "code": "C2",
+     "desc": "接近母语者水平：理解几乎一切，表达细腻精准",
+     "desc_en": "Near-native mastery: nuance, idiom and precision",
+     "prompt": "CEFR level C2 (Proficient). Use masterful, near-native language with full range of idiom, irony, register and nuance. Push the learner for precision, style and naturalness; point out subtle improvements."},
+]
+LEVEL_MAP = {lv["id"]: lv for lv in LEVELS}
+
 
 def _recommended_voice(style_id, lang_id):
     """某风格在某 AI 回答语言下的推荐音色（按音色中文标签关键词匹配，找不到就用该语言默认音色）。"""
@@ -490,7 +521,9 @@ DEFAULT_CONFIG = {
     "language": "en",                 # AI 回答语言（老师回复/朗读/情景名翻译）：见 LANGUAGES 的 id
     "user_lang": "en",                # 我的语言（语音识别/「试试这样说」/提示文案）
     "native_lang": "zh",              # 母语：纠错解释（Note 行）用的语言
-    "style": "casual",                # 回答风格：见 STYLES 的 id
+    "style": "casual",                # 回答风格：见 STYLES 的 id；"custom" = 自定义语气
+    "custom_style": {"name": "", "prompt": ""},  # 自定义语气：{名称, 语气描述}
+    "level": "auto",                  # 口语难度（CEFR）：auto | A1 | A2 | B1 | B2 | C1 | C2
     "voice_by_lang": {},              # {语言id: 该语言上次选的音色}
     "opener_i18n": {},                # {语言id: {情景id: 翻译后的开场白}} 缓存
     "scenario_i18n": {},              # {语言id: {情景id: 翻译后的情景名}} 缓存
@@ -532,7 +565,7 @@ def load_config():
             if isinstance(data, dict):
                 for k in ("provider", "custom_base_url", "ollama_url", "ollama_model",
                           "whisper_size", "whisper_device", "voice", "rate", "sentence_gap", "autoplay", "theme", "scenario",
-                          "language", "user_lang", "native_lang", "style", "ui_lang"):
+                          "language", "user_lang", "native_lang", "style", "custom_style", "level", "ui_lang"):
                     if k in data:
                         cfg[k] = data[k]
                 if isinstance(data.get("custom_scenarios"), list):
@@ -637,8 +670,17 @@ def _sanitize_config(cfg):
     cfg["language"] = lang["id"]
     cfg["user_lang"] = get_language(cfg.get("user_lang", cfg["language"]))["id"]
     cfg["native_lang"] = get_language(cfg.get("native_lang", "zh"))["id"]
-    if cfg.get("style") not in STYLE_MAP:
+    cs = cfg.get("custom_style")
+    if not isinstance(cs, dict):
+        cs = {"name": "", "prompt": ""}
+    cs = {"name": str(cs.get("name") or "").strip()[:20], "prompt": str(cs.get("prompt") or "").strip()[:600]}
+    cfg["custom_style"] = cs
+    if cfg.get("style") not in STYLE_MAP and cfg.get("style") != "custom":
         cfg["style"] = "casual"
+    if cfg.get("style") == "custom" and not cs["prompt"]:
+        cfg["style"] = "casual"
+    if cfg.get("level") not in LEVEL_MAP:
+        cfg["level"] = "auto"
     vbl = {}
     for k, v in (cfg.get("voice_by_lang") or {}).items():
         if k in LANGUAGE_MAP and isinstance(v, str) and v in {x["id"] for x in LANGUAGE_MAP[k]["voices"]}:
@@ -711,6 +753,38 @@ def _sanitize_config(cfg):
     if str(cfg.get("scenario", "0")) not in valid_ids:
         cfg["scenario"] = "0"
     return cfg
+
+
+def _json_loose(text):
+    """更宽松地解析 LLM 返回的 JSON：容忍字符串内未转义的换行/制表符、尾逗号、外层废话。"""
+    if not text:
+        return None
+    t = str(text).strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t, flags=re.S).strip()
+    a, b = t.find("{"), t.rfind("}")
+    if a < 0 or b <= a:
+        return None
+    t = t[a:b + 1]
+    out = []; in_str = False; esc = False
+    for ch in t:
+        if in_str:
+            if esc: out.append(ch); esc = False
+            elif ch == "\\": out.append(ch); esc = True
+            elif ch == '"': out.append(ch); in_str = False
+            elif ch == "\n": out.append("\\n")
+            elif ch == "\r": pass
+            elif ch == "\t": out.append("\\t")
+            else: out.append(ch)
+        else:
+            if ch == '"': in_str = True
+            out.append(ch)
+    t = "".join(out)
+    t = re.sub(r",\s*([}\]])", r"\1", t)
+    try:
+        v = json.loads(t)
+        return v if isinstance(v, dict) else None
+    except Exception:
+        return None
 
 
 def _parse_json_object(text):
@@ -1146,7 +1220,17 @@ class App:
     # ---------- 练习语言 ----------
     def set_style(self, style_id):
         """切换回答风格；同时自动换成该风格在当前 AI 回答语言下的推荐音色（若与当前音色不同）。"""
-        st = STYLE_MAP.get(str(style_id or ""))
+        sid = str(style_id or "")
+        if sid == "custom":
+            cs = self._cfg.get("custom_style") or {}
+            if not (cs.get("prompt") or "").strip():
+                return json.dumps({"ok": False, "error": "请先填写自定义语气"}, ensure_ascii=False)
+            self._cfg["style"] = "custom"
+            self._cfg = _sanitize_config(self._cfg)
+            save_config_file(self._cfg)
+            return json.dumps({"ok": True, "config": self._cfg, "voice_changed": False,
+                               "voice_name": ""}, ensure_ascii=False)
+        st = STYLE_MAP.get(sid)
         if not st:
             return json.dumps({"ok": False, "error": "未知风格"}, ensure_ascii=False)
         lang_id = self._cfg.get("language", "en")
@@ -1164,6 +1248,133 @@ class App:
                 break
         return json.dumps({"ok": True, "config": self._cfg, "voice_changed": voice_changed,
                            "voice_name": voice_name}, ensure_ascii=False)
+
+    def set_custom_style(self, payload):
+        """保存自定义语气并立即启用。payload: {"name": 名称, "prompt": 语气描述}"""
+        try:
+            data = json.loads(payload) if isinstance(payload, str) else dict(payload)
+        except Exception:
+            return json.dumps({"ok": False, "error": "参数错误"}, ensure_ascii=False)
+        name = str(data.get("name") or "").strip()[:20]
+        prompt = str(data.get("prompt") or "").strip()[:600]
+        if not prompt:
+            return json.dumps({"ok": False, "error": "请填写语气描述"}, ensure_ascii=False)
+        self._cfg["custom_style"] = {"name": name, "prompt": prompt}
+        self._cfg["style"] = "custom"
+        self._cfg = _sanitize_config(self._cfg)
+        save_config_file(self._cfg)
+        return json.dumps({"ok": True, "config": self._cfg}, ensure_ascii=False)
+
+    def set_level(self, level_id):
+        """切换口语难度（CEFR：auto / A1–C2）。"""
+        lv = LEVEL_MAP.get(str(level_id or ""))
+        if not lv:
+            return json.dumps({"ok": False, "error": "未知难度"}, ensure_ascii=False)
+        self._cfg["level"] = lv["id"]
+        self._cfg = _sanitize_config(self._cfg)
+        save_config_file(self._cfg)
+        return json.dumps({"ok": True, "config": self._cfg}, ensure_ascii=False)
+
+    def evaluate_conversation(self):
+        """结束本次对话并评估口语能力：按 CEFR 标准给出等级、综合分、各维度分数与母语评语。"""
+        user_msgs = [m for m in self._history if m.get("role") == "user"]
+        if not user_msgs:
+            return json.dumps({"ok": False, "error": "先和老师聊几句，再来评分吧"}, ensure_ascii=False)
+        ai = get_language(self._cfg.get("language", "en"))
+        user = get_language(self._cfg.get("user_lang", ai["id"]))
+        native = get_language(self._cfg.get("native_lang", "zh"))
+        native_en = native.get("en_name") or native["native"]
+        lv = LEVEL_MAP.get(self._cfg.get("level", "auto"), LEVELS[0])
+        if lv.get("code"):
+            target = ("The learner has set their target level to CEFR " + lv["code"] + " (" + lv["en"] + "); "
+                      "judge whether their performance meets, exceeds or falls below that level.")
+        else:
+            target = "The learner has not set a target level; estimate their CEFR level from this conversation."
+        lines = []
+        for m in self._history[-60:]:
+            role = "Learner" if m.get("role") == "user" else "Tutor"
+            content = (m.get("content") or "").strip()
+            if m.get("role") == "assistant":
+                content = "\n".join(x for x in content.splitlines() if not _NOTE_LINE_RE.match(x.strip()))
+            if content:
+                lines.append(role + ": " + content)
+        transcript = "\n".join(lines)[-8000:]
+        practice_lang = ai["native"]
+        sys_p = (
+            "You are an experienced oral language examiner using the CEFR (Common European Framework of Reference for Languages, "
+            "A1-A2 Basic, B1-B2 Independent, C1-C2 Proficient). "
+            "Evaluate the learner's speaking performance in the conversation below. "
+            "The language being practised is " + practice_lang + " (" + ai["name"] + "). "
+            "The learner's own language is " + user["native"] + " (" + user["name"] + "). " + target + " "
+            "If the learner's utterances are in " + practice_lang + ", judge that language directly "
+            "(range, accuracy, fluency, naturalness, interaction). "
+            "If the learner is practising bilingually and speaks " + user["native"] + ", evaluate how clearly they express ideas "
+            "and how well they use any " + practice_lang + " they attempt; base the CEFR level mainly on their " + practice_lang + " ability. "
+            "Write summary, strengths, improvements and advice in " + native["native"] + " (" + native_en + "), the learner's native language; "
+            "keep English example sentences/excerpts in English. "
+            "Return ONLY a valid JSON object (no markdown fences, no extra text) with exactly this schema:\n"
+            '{"cefr":"B1","overall":72,"scores":{"grammar":70,"vocabulary":68,"fluency":74,"naturalness":66,"interaction":80},'
+            '"summary":"2-3 sentences overall evaluation","strengths":["...","..."],"improvements":["...","..."],"advice":["...","..."]}\n'
+            "cefr: one of A1, A2, B1, B2, C1, C2 - the learner's current estimated level (or whether they meet the target level). "
+            "overall: integer 0-100. scores: integers 0-100 for grammar, vocabulary, fluency, naturalness, interaction. "
+            "strengths: 2-4 short points; improvements: 2-4 concrete points quoting examples from the conversation; advice: 1-3 next steps."
+        )
+        try:
+            raw = self._llm_complete(sys_p, "Conversation transcript:\n" + transcript)
+        except Exception as e:
+            return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
+        data = _parse_json_object(raw) or _json_loose(raw)
+        if not isinstance(data, dict):
+            # 再试一次：明确要求只输出合法 JSON
+            try:
+                raw2 = self._llm_complete(sys_p + "\nIMPORTANT: your previous answer was not valid JSON. Reply with ONLY the JSON object.", "Conversation transcript:\n" + transcript)
+                data = _parse_json_object(raw2) or _json_loose(raw2)
+            except Exception:
+                data = None
+        if not isinstance(data, dict):
+            return json.dumps({"ok": False, "error": "评估结果解析失败，请重试"}, ensure_ascii=False)
+
+        def _int100(v):
+            try:
+                n = int(round(float(v)))
+            except Exception:
+                n = 0
+            return max(0, min(100, n))
+
+        def _strlist(v, limit=6, n=220):
+            if not isinstance(v, list):
+                v = [v] if isinstance(v, str) and v.strip() else []
+            out = []
+            for x in v:
+                if isinstance(x, dict):
+                    x = x.get("text") or x.get("point") or ""
+                t = str(x or "").strip()[:n]
+                if t:
+                    out.append(t)
+                if len(out) >= limit:
+                    break
+            return out
+
+        raw_scores = data.get("scores") if isinstance(data.get("scores"), dict) else {}
+        scores = {k: _int100(raw_scores.get(k)) for k in ("grammar", "vocabulary", "fluency", "naturalness", "interaction")}
+        overall = _int100(data.get("overall"))
+        if overall == 0 and any(scores.values()):
+            overall = int(round(sum(scores.values()) / len(scores)))
+        cefr = str(data.get("cefr") or "").strip().upper()[:2]
+        if cefr not in ("A1", "A2", "B1", "B2", "C1", "C2"):
+            cefr = "C2" if overall >= 90 else "C1" if overall >= 80 else "B2" if overall >= 70 else "B1" if overall >= 60 else "A2" if overall >= 45 else "A1"
+        rep = {
+            "cefr": cefr,
+            "overall": overall,
+            "scores": scores,
+            "summary": str(data.get("summary") or "").strip()[:800],
+            "strengths": _strlist(data.get("strengths")),
+            "improvements": _strlist(data.get("improvements")),
+            "advice": _strlist(data.get("advice")),
+            "target_level": lv.get("code") or "",
+            "messages": len(user_msgs),
+        }
+        return json.dumps({"ok": True, "report": rep}, ensure_ascii=False)
 
     def set_languages(self, user_lang_id, ai_lang_id=None):
         """分别设置「我的语言」（识别/例句/提示）和「AI 回答语言」（回复/朗读/情景名）。"""
@@ -1298,6 +1509,7 @@ class App:
                 "whisper_sizes": WHISPER_SIZES,
                 "providers": PROVIDERS,
                 "styles": STYLES,
+                "levels": LEVELS,
                 "scenario": self._scenario_id,
                 "messages": self._history,
                 "model": {
@@ -1329,7 +1541,7 @@ class App:
         old_size = self._cfg.get("whisper_size")
         old_device = self._cfg.get("whisper_device")
         for k in ("provider", "api_keys", "provider_models", "custom_base_url", "ollama_url",
-                  "ollama_model", "whisper_size", "whisper_device", "voice", "rate", "sentence_gap", "autoplay", "theme", "native_lang", "style", "ui_lang"):
+                  "ollama_model", "whisper_size", "whisper_device", "voice", "rate", "sentence_gap", "autoplay", "theme", "native_lang", "style", "level", "ui_lang"):
             if k in data:
                 self._cfg[k] = data[k]
         # scenario 只能通过 select_scenario 改
@@ -1739,9 +1951,18 @@ class App:
                 f"In the 'Fix:' line (only if the learner's own sentence has a mistake) correct their {user['native']} sentence; "
                 f"do not translate it there — any {ai['native']} wording goes in your reply."
             )
-        style = STYLE_MAP.get(self._cfg.get("style", "casual"), STYLES[0])
+        if self._cfg.get("style") == "custom":
+            cs = self._cfg.get("custom_style") or {}
+            style_prompt = (cs.get("prompt") or "").strip() or STYLES[0]["prompt"]
+            style_name = (cs.get("name") or "").strip()
+            style_line = "Speaking style — " + (("(" + style_name + ") " if style_name else "") + style_prompt)
+        else:
+            style = STYLE_MAP.get(self._cfg.get("style", "casual"), STYLES[0])
+            style_line = "Speaking style — " + style["prompt"]
+        lv = LEVEL_MAP.get(self._cfg.get("level", "auto"), LEVELS[0])
+        level_line = ("\n\nDifficulty level — " + lv["prompt"]) if lv.get("prompt") else ""
         return (role + "\n\n" + rules + "\n\n" + CORRECTION_RULES.format(native=native_en)
-                + "\n\nSpeaking style — " + style["prompt"])
+                + "\n\n" + style_line + level_line)
 
     def _pipeline_audio(self, audio):
         import numpy as np
