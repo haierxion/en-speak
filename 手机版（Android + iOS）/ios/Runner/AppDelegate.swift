@@ -19,7 +19,7 @@ import UIKit
     // 自定义原生音频通道（与 Android 端同名 enspeak/audio）：
     //   trimMp3   —— AVFoundation 解码 + 裁剪首尾静音 → WAV（对应 Android MediaCodec 版）
     //   audioMode —— 配置 AVAudioSession（record：录音并强制外放；playback：朗读不受静音拨片影响）
-    let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ENSpeakAudio")
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ENSpeakAudio") else { return }
     let channel = FlutterMethodChannel(name: "enspeak/audio", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { call, result in
       switch call.method {
@@ -46,7 +46,7 @@ import UIKit
         DispatchQueue.main.async {
           do {
             try AudioSessionConfig.apply(mode: mode)
-            result(nil)
+            result(true)
           } catch {
             result(FlutterError(code: "audio_mode", message: "\(error)", details: nil))
           }
