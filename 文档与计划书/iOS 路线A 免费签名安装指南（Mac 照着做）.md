@@ -75,6 +75,31 @@ cd ios && pod install && cd ..
 - **不要删除 App！** 连回 Mac，在 Xcode 里对同一设备再点一次 ▶（或终端 `flutter run --release -d <设备>`）覆盖安装即可，聊天记录/Key/模型都保留（一般情况）。
 - 觉得每周重签麻烦 → 升级路线 B（$99/年 + TestFlight，90 天续一次，不上架也能用）；届时只需在 App Store Connect 建一个 App 记录，`flutter build ipa` → 上传 → 自己装 TestFlight。
 
+## 五·B、没有 Mac？云端编译 + Windows 数据线直接装（Sideloadly / 爱思助手）
+
+> 前提结论：**iOS 不能像安卓那样用 USB 直连 Windows 用 adb 安装**；但可以「云端 Mac 编译出未签名 ipa → Windows 上用工具 + 你的 Apple ID 通过 USB 签名安装」，同样 **0 费用、7 天有效**。
+
+### 步骤
+
+1. **等云端编译出 ipa**：GitHub 仓库自带工作流 `.github/workflows/ios-unsigned.yml`（GitHub Actions 的 macOS 机器免费编译，公开仓库不占额度）。
+   - 触发方式：仓库 Actions 页面 → **iOS unsigned IPA** → Run workflow；或改 `手机版（Android + iOS）/` 下任意代码自动触发。
+   - 跑完后在该次运行页面底部下载产物 **`EN-Speak-ios-unsigned-ipa`**（解压得到 `EN-Speak-unsigned.ipa`）。
+2. **Windows 准备**：
+   - 安装微软商店的 **Apple Devices**（或 iTunes）——提供 Apple 移动设备 USB 驱动；
+   - 安装 **Sideloadly**（sideloadly.io）或 **爱思助手**（任选其一，都能用 Apple ID 签名安装）；
+   - 数据线连上 iPad（先试）或 iPhone → 设备「信任此电脑」；iOS 16+ 在设备「设置 → 隐私与安全性 → 开发者模式」打开并重启。
+3. **签名并安装**（Sideloadly 为例）：
+   - 把 `EN-Speak-unsigned.ipa` 拖进 Sideloadly → 选到你的设备 → Apple ID 填你的（建议用「App 专用密码」：Apple ID 管理页 → 登录与安全 → App 专用密码，不必填主密码）→ Start；
+   - 多因素认证按提示输入验证码；等待上传+签名；
+   - 装完到设备「设置 → 通用 → VPN与设备管理」→ 信任你的 Apple ID 证书 → 打开 EN Speak。
+   - 爱思助手：工具箱 → IPA 签名 → 导入 ipa、填 Apple ID 签名 → 用「IPA 安装」通过 USB 装到设备。
+4. **7 天到期**：不用重新构建，**同一个 ipa** 再签一次覆盖安装即可（数据保留；别删 App）。
+5. **注意**：
+   - Sideloadly / 爱思助手是第三方工具（非 Apple 官方），能否长期使用取决于 Apple 政策；注意 Apple ID 安全（用 App 专用密码）。
+   - 首次运行若被系统提示「未受信任的企业级开发者」→ 去「VPN与设备管理」信任对应证书。
+   - 免费账号同时最多装 3 个自签 App 之类限制与 Xcode 签名相同。
+   - 以后要出正式版还是按路线 B（$99 + TestFlight）或买 Mac 用 Xcode。
+
 ---
 
 ## 六、⭐ 重点验收清单（段落停顿 & 初始语音加载）
