@@ -86,6 +86,19 @@
 
 **系统要求**：Windows 10 / 11（Win11 自带 WebView2；Win10 一般也已装）、麦克风、网络（首次下载模型 + 使用云端 AI）
 
+## 📱 Android 版（预览开发中）
+
+手机版（Flutter 一套代码，未来可出 iOS）源码在 [`mobile/`](mobile/README.md)，与桌面版共用同一套内容
+（14 语言 / 10 家 AI / 5+自定义语气 / CEFR 难度 / 情景 / 纠错 / 评分）。
+预览版已实现：4 Tab（对话 / 情景 / 语音 / 设置）、**本地 Whisper 语音识别**（模型在设置里直链下载）、
+edge-tts 朗读、自定义情景、语音自由对话、结束并评分等；手机内置本地大模型（llama.cpp）等列入后续版本。
+
+```bash
+cd mobile
+flutter pub get
+flutter build apk --release --target-platform android-arm64
+```
+
 ## 🧑‍💻 从源码运行
 
 需要 [Python 3.13](https://www.python.org/downloads/)：
@@ -233,7 +246,8 @@ english-speaking-practice/
 ├── LICENSE                 MIT 协议
 ├── .gitignore
 ├── docs/screenshots/       README 截图
-└── desktop/                桌面端全部源码
+├── desktop/                桌面端全部源码
+└── mobile/                 Android 版（Flutter）源码
     ├── app.py              后端：窗口 / 录音 / Whisper / 多服务商对话 / edge-tts / 存储
     ├── ui/index.html       界面：单文件 CSS + HTML + JS
     ├── assets/             图标（.ico/.png）、GPU 自检语音

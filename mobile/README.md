@@ -1,0 +1,47 @@
+# EN Speak · Android 版（预览）
+
+和桌面版同源的口语陪练 App（Flutter）。与桌面版共用全套「内容」：14 种语言、10 家 AI 服务商、
+5 种回答风格 + 自定义语气、CEFR 难度（A1–C2）、9 个情景 + 语音自由对话 + 自定义情景、
+Fix/Note 纠错、回复翻译、对话历史、结束并评分（CEFR 报告）、中/英文界面、深浅主题。
+
+## 本预览版已实现
+
+- 底部 4 个 Tab：**💬 对话 / 🎭 情景 / 🎧 语音 / ⚙️ 设置**
+- 对话：流式回复、绿色「更正的表达」+ 💡 母语解释、朗读/复制/翻译（底部选择器选语言）
+- 输入：打字发送 + **本地 Whisper 语音识别**（sherpa-onnx，模型 tiny/base/small 在
+  「设置 → 语音识别」里从 hf-mirror 直接下载到手机；识别语言跟随「我的语言」）
+- 朗读：edge-tts 微软神经语音（Dart 实现，已适配 2026 版 Sec-MS-GEC v2 校验），逐句合成、首句即播、句间停顿可调
+- 顶部 4 个选择器 chips（我说 / AI 回答 / 风格 / 难度）→ 底部选择器
+- 风格：5 种内置 + ✍️ 自定义语气（名称 + 描述）
+- 难度：CEFR 自动 / A1–C2，写入系统提示词
+- 情景：9 内置 + 🎧 语音自由对话 + 自定义情景（手动 / ✨ AI 生成 / 编辑 / 删除）
+- 🎧 语音自由对话页：大麦克风、不显示对话文字、纠错文字显示在下方、「我说过的话」底部半屏列表
+- 结束并评分：按 CEFR 给出等级、综合分、五维分（语法/词汇/流利度/自然表达/交流互动）+ 母语点评
+- 设置：10 家 AI 服务商（Key/模型分开存）、母语、音色、语速（默认 +15%）、句间停顿（默认 0.10s）、
+  自动朗读、语音识别模型下载、主题（浅/深）、界面语言（中文/English）
+- 历史自动保存（按 我的语言>AI 语言:情景 分线程，最多 200 条/线程）
+
+## 本预览版暂未包含（后续版本）
+
+- 🦙 手机内置本地大模型（llama.cpp + 模型直链下载中心）——计划在下一个手机版本加入
+- 录音自动断句（VAD）、对话导出、发音评测
+- 桌面 ↔ 手机 配置/历史互导
+- iOS 版（等有 Mac + Apple 开发者账号后做）
+
+## 开发者：如何自己构建
+
+环境：Flutter 3.50+、JDK 17、Android SDK（platform 36+，build-tools）
+
+```bash
+cd mobile
+flutter pub get
+flutter build apk --release --target-platform android-arm64
+# 产物：build/app/outputs/flutter-apk/app-release.apk
+```
+
+- 在 `android/gradle/wrapper/gradle-wrapper.properties` 里，如国内网络拉不动官方 Gradle，
+  可临时把 `distributionUrl` 换成 `https\://mirrors.huaweicloud.com/gradle/gradle-9.5.0-all.zip`
+- 数据常量 `assets/data/constants.json` 由桌面版 `app.py` 导出（情景 / 语言 / 风格 / 难度 / 服务商），
+  改桌面版内容后重新导出即可
+- `packages/edge_tts` 是 pub 上 edge_tts 0.1.5 的内置副本，已把 DRM 换成本项目移植的
+  Sec-MS-GEC v2 算法（`lib/src/gec_v2.dart`，`test/drm_test.dart` 用 Python 端生成的向量校验）

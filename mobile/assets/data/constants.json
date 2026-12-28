@@ -1,0 +1,984 @@
+{
+ "scenarios": [
+  {
+   "id": "0",
+   "name": "自由对话",
+   "en": "Free Talk",
+   "icon": "💬",
+   "tint": "rgba(99,102,241,.14)",
+   "desc": "想聊什么都可以，老师会顺着你的话题聊下去。",
+   "opener": "Hi! I'd like to practice speaking English with you.",
+   "role": "",
+   "desc_en": "Chat about anything — your tutor follows your lead."
+  },
+  {
+   "id": "v",
+   "name": "语音自由对话",
+   "en": "Voice Free Talk",
+   "icon": "🎧",
+   "tint": "rgba(20,184,166,.15)",
+   "desc": "纯语音对讲：不显示文字，按麦克风直接和老师聊（自由话题）。",
+   "opener": "Hi! I'd like to practice speaking English with you.",
+   "role": "",
+   "voice_only": true,
+   "desc_en": "Voice-only free talk: no text on screen — just tap the mic and chat about anything."
+  },
+  {
+   "id": "1",
+   "name": "咖啡店点单",
+   "en": "Coffee Shop",
+   "icon": "☕",
+   "tint": "rgba(245,158,11,.16)",
+   "desc": "你扮演顾客，老师扮演咖啡师。练习点单、选杯型、加奶。",
+   "opener": "Hi, can I get a large iced latte, please?",
+   "role": "You are a friendly barista at a coffee shop. The learner is a customer ordering a drink. Ask about size, hot or iced, milk, and take the order naturally.",
+   "desc_en": "You are the customer, the tutor is the barista. Order a drink, pick size, milk and ice."
+  },
+  {
+   "id": "2",
+   "name": "餐厅点餐",
+   "en": "Restaurant",
+   "icon": "🍽️",
+   "tint": "rgba(239,68,68,.13)",
+   "desc": "你扮演顾客，老师扮演服务员。练习点餐、问推荐、买单。",
+   "opener": "Hello, could I see the menu, please?",
+   "role": "You are a waiter at a restaurant. The learner is a customer. Greet them, take their order, ask about drinks, sides, and any allergies.",
+   "desc_en": "You are the customer, the tutor is the waiter. Order food, ask for tips and pay the bill."
+  },
+  {
+   "id": "3",
+   "name": "酒店入住",
+   "en": "Hotel Check-in",
+   "icon": "🏨",
+   "tint": "rgba(14,165,233,.14)",
+   "desc": "你扮演住客，老师扮演前台。练习办理入住、问早餐和 WiFi。",
+   "opener": "Hi, I have a reservation under the name Li.",
+   "role": "You are a hotel receptionist. The learner is checking in. Ask for their name, booking, length of stay, and explain breakfast and WiFi.",
+   "desc_en": "You are the guest, the tutor is the receptionist. Check in and ask about breakfast and WiFi."
+  },
+  {
+   "id": "4",
+   "name": "机场值机",
+   "en": "Airport Check-in",
+   "icon": "✈️",
+   "tint": "rgba(59,130,246,.14)",
+   "desc": "你扮演旅客，老师扮演值机柜台。练习托运行李、选座位。",
+   "opener": "Hello, I'm checking in for my flight to London.",
+   "role": "You are an airline check-in agent. The learner is checking in for a flight. Ask for passport, destination, luggage, and seat preference.",
+   "desc_en": "You are the traveler, the tutor is the check-in agent. Check bags and pick a seat."
+  },
+  {
+   "id": "5",
+   "name": "求职面试",
+   "en": "Job Interview",
+   "icon": "💼",
+   "tint": "rgba(139,92,246,.15)",
+   "desc": "你扮演求职者，老师扮演面试官。练习自我介绍和问答。",
+   "opener": "Thank you for having me. I'm here for the IT position.",
+   "role": "You are a hiring manager interviewing the learner for an IT job. Ask about self-introduction, strengths, weaknesses, and why they want the job. Push back a little to be realistic.",
+   "desc_en": "You are the candidate, the tutor is the hiring manager. Introduce yourself and answer interview questions."
+  },
+  {
+   "id": "6",
+   "name": "问路指路",
+   "en": "Asking Directions",
+   "icon": "🗺️",
+   "tint": "rgba(16,185,129,.14)",
+   "desc": "你扮演游客，老师扮演路人。练习问路、听懂方向。",
+   "opener": "Excuse me, could you tell me how to get to the train station?",
+   "role": "You are a friendly local on the street. The learner is a tourist asking for directions. Give clear directions and ask if they need more help.",
+   "desc_en": "You are the tourist, the tutor is a local. Ask for directions and follow them."
+  },
+  {
+   "id": "7",
+   "name": "看病就诊",
+   "en": "Doctor Visit",
+   "icon": "🩺",
+   "tint": "rgba(236,72,153,.13)",
+   "desc": "你扮演病人，老师扮演医生。练习描述症状、听懂医嘱。",
+   "opener": "Hello doctor, I've had a headache for two days.",
+   "role": "You are a doctor. The learner is a patient describing symptoms. Ask about the symptoms, how long they last, and give simple advice.",
+   "desc_en": "You are the patient, the tutor is the doctor. Describe your symptoms and get simple advice."
+  },
+  {
+   "id": "8",
+   "name": "购物买衣",
+   "en": "Clothes Shopping",
+   "icon": "🛍️",
+   "tint": "rgba(217,70,239,.13)",
+   "desc": "你扮演顾客，老师扮演店员。练习问尺码、颜色和价格。",
+   "opener": "Hi, I'm looking for a jacket. Do you have this in medium?",
+   "role": "You are a shop assistant. The learner is buying clothes. Recommend items, discuss sizes, colors, and prices.",
+   "desc_en": "You are the customer, the tutor is the shop assistant. Ask about sizes, colors and prices."
+  }
+ ],
+ "langs": [
+  {
+   "id": "en",
+   "name": "英语",
+   "native": "English",
+   "say": "英语",
+   "whisper": "en",
+   "cjk": false,
+   "default_voice": "en-US-AriaNeural",
+   "fix_tts": "Correction.",
+   "voices": [
+    {
+     "id": "en-US-AriaNeural",
+     "name": "Aria",
+     "tag": "美音 · 女 · 自然（推荐）",
+     "tag_en": "US · Female · natural (recommended)"
+    },
+    {
+     "id": "en-US-JennyNeural",
+     "name": "Jenny",
+     "tag": "美音 · 女 · 亲切",
+     "tag_en": "US · Female · friendly"
+    },
+    {
+     "id": "en-US-EmmaNeural",
+     "name": "Emma",
+     "tag": "美音 · 女 · 清晰",
+     "tag_en": "US · Female · clear"
+    },
+    {
+     "id": "en-US-AvaNeural",
+     "name": "Ava",
+     "tag": "美音 · 女 · 活力",
+     "tag_en": "US · Female · lively"
+    },
+    {
+     "id": "en-US-GuyNeural",
+     "name": "Guy",
+     "tag": "美音 · 男 · 沉稳",
+     "tag_en": "US · Male · calm"
+    },
+    {
+     "id": "en-US-BrianNeural",
+     "name": "Brian",
+     "tag": "美音 · 男 · 自然",
+     "tag_en": "US · Male · natural"
+    },
+    {
+     "id": "en-US-AndrewNeural",
+     "name": "Andrew",
+     "tag": "美音 · 男 · 阳光",
+     "tag_en": "US · Male · bright"
+    },
+    {
+     "id": "en-GB-HollieNeural",
+     "name": "Hollie",
+     "tag": "英音 · 女",
+     "tag_en": "UK · Female"
+    },
+    {
+     "id": "en-GB-OliverNeural",
+     "name": "Oliver",
+     "tag": "英音 · 男",
+     "tag_en": "UK · Male"
+    },
+    {
+     "id": "en-AU-NatashaNeural",
+     "name": "Natasha",
+     "tag": "澳音 · 女",
+     "tag_en": "AU · Female"
+    }
+   ],
+   "en_name": "English"
+  },
+  {
+   "id": "zh",
+   "name": "中文（普通话）",
+   "native": "中文",
+   "say": "中文",
+   "whisper": "zh",
+   "cjk": true,
+   "default_voice": "zh-CN-XiaoxiaoNeural",
+   "fix_tts": "更正。",
+   "voices": [
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "name": "晓晓",
+     "tag": "女 · 自然（推荐）",
+     "tag_en": "Female · natural (recommended)"
+    },
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "name": "晓伊",
+     "tag": "女 · 活泼",
+     "tag_en": "Female · lively"
+    },
+    {
+     "id": "zh-CN-YunxiNeural",
+     "name": "云希",
+     "tag": "男 · 阳光",
+     "tag_en": "Male · bright"
+    },
+    {
+     "id": "zh-CN-YunyangNeural",
+     "name": "云扬",
+     "tag": "男 · 播音腔",
+     "tag_en": "Male · broadcast"
+    },
+    {
+     "id": "zh-CN-YunjianNeural",
+     "name": "云健",
+     "tag": "男 · 浑厚",
+     "tag_en": "Male · deep"
+    }
+   ],
+   "en_name": "Chinese (Mandarin)"
+  },
+  {
+   "id": "yue",
+   "name": "粤语",
+   "native": "粵語（廣東話）",
+   "say": "粤语",
+   "whisper": "yue",
+   "cjk": true,
+   "default_voice": "zh-HK-HiuGaaiNeural",
+   "fix_tts": "更正。",
+   "voices": [
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "name": "HiuGaai",
+     "tag": "港式粤语 · 女 · 自然（推荐）",
+     "tag_en": "Cantonese · Female · natural (recommended)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "name": "HiuMaan",
+     "tag": "港式粤语 · 女 · 亲切",
+     "tag_en": "Cantonese · Female · friendly"
+    },
+    {
+     "id": "zh-HK-WanLungNeural",
+     "name": "WanLung",
+     "tag": "港式粤语 · 男",
+     "tag_en": "Cantonese · Male"
+    }
+   ],
+   "en_name": "Cantonese"
+  },
+  {
+   "id": "es",
+   "name": "西班牙语",
+   "native": "Español",
+   "say": "西班牙语",
+   "whisper": "es",
+   "cjk": false,
+   "default_voice": "es-ES-ElviraNeural",
+   "fix_tts": "Corrección.",
+   "voices": [
+    {
+     "id": "es-ES-ElviraNeural",
+     "name": "Elvira",
+     "tag": "西班牙 · 女（推荐）",
+     "tag_en": "Spain · Female (recommended)"
+    },
+    {
+     "id": "es-ES-AlvaroNeural",
+     "name": "Álvaro",
+     "tag": "西班牙 · 男",
+     "tag_en": "Spain · Male"
+    },
+    {
+     "id": "es-ES-XimenaNeural",
+     "name": "Ximena",
+     "tag": "西班牙 · 女",
+     "tag_en": "Spain · Female"
+    },
+    {
+     "id": "es-MX-DaliaNeural",
+     "name": "Dalia",
+     "tag": "墨西哥 · 女",
+     "tag_en": "Mexico · Female"
+    },
+    {
+     "id": "es-MX-JorgeNeural",
+     "name": "Jorge",
+     "tag": "墨西哥 · 男",
+     "tag_en": "Mexico · Male"
+    }
+   ],
+   "en_name": "Spanish"
+  },
+  {
+   "id": "ru",
+   "name": "俄语",
+   "native": "Русский",
+   "say": "俄语",
+   "whisper": "ru",
+   "cjk": false,
+   "default_voice": "ru-RU-SvetlanaNeural",
+   "fix_tts": "Исправление.",
+   "voices": [
+    {
+     "id": "ru-RU-SvetlanaNeural",
+     "name": "Svetlana",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "ru-RU-DmitryNeural",
+     "name": "Dmitry",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "Russian"
+  },
+  {
+   "id": "ja",
+   "name": "日语",
+   "native": "日本語",
+   "say": "日语",
+   "whisper": "ja",
+   "cjk": true,
+   "default_voice": "ja-JP-NanamiNeural",
+   "fix_tts": "正しくは。",
+   "voices": [
+    {
+     "id": "ja-JP-NanamiNeural",
+     "name": "Nanami",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "name": "Keita",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "Japanese"
+  },
+  {
+   "id": "ko",
+   "name": "韩语",
+   "native": "한국어",
+   "say": "韩语",
+   "whisper": "ko",
+   "cjk": false,
+   "default_voice": "ko-KR-SunHiNeural",
+   "fix_tts": "정정.",
+   "voices": [
+    {
+     "id": "ko-KR-SunHiNeural",
+     "name": "SunHi",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "ko-KR-InJoonNeural",
+     "name": "InJoon",
+     "tag": "男",
+     "tag_en": "Male"
+    },
+    {
+     "id": "ko-KR-HyunsuMultilingualNeural",
+     "name": "Hyunsu",
+     "tag": "男 · 多语",
+     "tag_en": "Male · multilingual"
+    }
+   ],
+   "en_name": "Korean"
+  },
+  {
+   "id": "fr",
+   "name": "法语",
+   "native": "Français",
+   "say": "法语",
+   "whisper": "fr",
+   "cjk": false,
+   "default_voice": "fr-FR-YvetteNeural",
+   "fix_tts": "Correction.",
+   "voices": [
+    {
+     "id": "fr-FR-YvetteNeural",
+     "name": "Yvette",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "fr-FR-YvesNeural",
+     "name": "Yves",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "French"
+  },
+  {
+   "id": "de",
+   "name": "德语",
+   "native": "Deutsch",
+   "say": "德语",
+   "whisper": "de",
+   "cjk": false,
+   "default_voice": "de-DE-TanjaNeural",
+   "fix_tts": "Korrektur.",
+   "voices": [
+    {
+     "id": "de-DE-TanjaNeural",
+     "name": "Tanja",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "de-DE-ChristophNeural",
+     "name": "Christoph",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "German"
+  },
+  {
+   "id": "ar",
+   "name": "阿拉伯语",
+   "native": "العربية",
+   "say": "阿拉伯语",
+   "whisper": "ar",
+   "cjk": false,
+   "default_voice": "ar-SA-ZariyahNeural",
+   "fix_tts": "تصحيح.",
+   "voices": [
+    {
+     "id": "ar-SA-ZariyahNeural",
+     "name": "Zariyah",
+     "tag": "沙特 · 女（推荐）",
+     "tag_en": "Saudi · Female (recommended)"
+    },
+    {
+     "id": "ar-SA-HamedNeural",
+     "name": "Hamed",
+     "tag": "沙特 · 男",
+     "tag_en": "Saudi · Male"
+    },
+    {
+     "id": "ar-EG-SalmaNeural",
+     "name": "Salma",
+     "tag": "埃及 · 女",
+     "tag_en": "Egypt · Female"
+    },
+    {
+     "id": "ar-EG-ShakirNeural",
+     "name": "Shakir",
+     "tag": "埃及 · 男",
+     "tag_en": "Egypt · Male"
+    }
+   ],
+   "en_name": "Arabic"
+  },
+  {
+   "id": "pt",
+   "name": "葡萄牙语",
+   "native": "Português",
+   "say": "葡萄牙语",
+   "whisper": "pt",
+   "cjk": false,
+   "default_voice": "pt-BR-FranciscaNeural",
+   "fix_tts": "Correção.",
+   "voices": [
+    {
+     "id": "pt-BR-FranciscaNeural",
+     "name": "Francisca",
+     "tag": "巴西 · 女（推荐）",
+     "tag_en": "Brazil · Female (recommended)"
+    },
+    {
+     "id": "pt-BR-AntonioNeural",
+     "name": "Antonio",
+     "tag": "巴西 · 男",
+     "tag_en": "Brazil · Male"
+    },
+    {
+     "id": "pt-PT-RaquelNeural",
+     "name": "Raquel",
+     "tag": "葡萄牙 · 女",
+     "tag_en": "Portugal · Female"
+    },
+    {
+     "id": "pt-PT-DuarteNeural",
+     "name": "Duarte",
+     "tag": "葡萄牙 · 男",
+     "tag_en": "Portugal · Male"
+    }
+   ],
+   "en_name": "Portuguese"
+  },
+  {
+   "id": "it",
+   "name": "意大利语",
+   "native": "Italiano",
+   "say": "意大利语",
+   "whisper": "it",
+   "cjk": false,
+   "default_voice": "it-IT-IsabellaNeural",
+   "fix_tts": "Correzione.",
+   "voices": [
+    {
+     "id": "it-IT-IsabellaNeural",
+     "name": "Isabella",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "it-IT-DiegoNeural",
+     "name": "Diego",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "Italian"
+  },
+  {
+   "id": "th",
+   "name": "泰语",
+   "native": "ไทย",
+   "say": "泰语",
+   "whisper": "th",
+   "cjk": false,
+   "default_voice": "th-TH-PremwadeeNeural",
+   "fix_tts": "แก้ไข",
+   "voices": [
+    {
+     "id": "th-TH-PremwadeeNeural",
+     "name": "Premwadee",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "th-TH-NiwatNeural",
+     "name": "Niwat",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "Thai"
+  },
+  {
+   "id": "vi",
+   "name": "越南语",
+   "native": "Tiếng Việt",
+   "say": "越南语",
+   "whisper": "vi",
+   "cjk": false,
+   "default_voice": "vi-VN-HoaiMyNeural",
+   "fix_tts": "Sửa lại.",
+   "voices": [
+    {
+     "id": "vi-VN-HoaiMyNeural",
+     "name": "HoaiMy",
+     "tag": "女（推荐）",
+     "tag_en": "Female (recommended)"
+    },
+    {
+     "id": "vi-VN-NamMinhNeural",
+     "name": "NamMinh",
+     "tag": "男",
+     "tag_en": "Male"
+    }
+   ],
+   "en_name": "Vietnamese"
+  }
+ ],
+ "styles": [
+  {
+   "id": "casual",
+   "name": "日常口语",
+   "en": "Casual",
+   "icon": "😎",
+   "desc": "像母语朋友聊天一样自然，会用常见俚语、缩略和口头禅",
+   "desc_en": "Natural everyday chat with common slang, contractions and idioms",
+   "prompt": "Speak like a native speaker chatting with a friend: relaxed, natural and lively. Use common contractions (I'd, you're, gonna, wanna), everyday slang and idioms where they fit naturally, and react like a real person would. Avoid stiff, textbook or official phrasing.",
+   "kw": [
+    "自然",
+    "亲切"
+   ]
+  },
+  {
+   "id": "professional",
+   "name": "专业正式",
+   "en": "Professional",
+   "icon": "💼",
+   "desc": "用词精准、表达得体，适合职场、商务、正式场合",
+   "desc_en": "Polished, precise, well-structured language for work and formal situations",
+   "prompt": "Use polished, professional and precise language suitable for the workplace or formal situations: clear structure, accurate vocabulary, no slang. Still be warm and helpful.",
+   "kw": [
+    "播音",
+    "沉稳"
+   ]
+  },
+  {
+   "id": "roast",
+   "name": "毒舌吐槽",
+   "en": "Sassy Roast",
+   "icon": "🌶️",
+   "desc": "嘴贫、爱吐槽、带点讽刺的损友风格，好玩但不过分",
+   "desc_en": "Witty, cheeky, sarcastic banter like a teasing friend — fun, never mean",
+   "prompt": "Be witty, cheeky and a little sarcastic — like a sharp-tongued friend who playfully roasts the learner and throws in funny comebacks. Keep it light-hearted and never genuinely mean or offensive; you still answer them and give corrections as usual.",
+   "kw": [
+    "浑厚",
+    "低沉",
+    "沉稳",
+    "男"
+   ]
+  },
+  {
+   "id": "humor",
+   "name": "幽默活泼",
+   "en": "Playful",
+   "icon": "😄",
+   "desc": "风趣幽默、爱开玩笑，气氛轻松活泼",
+   "desc_en": "Funny, upbeat and playful — keeps the conversation light",
+   "prompt": "Be funny, upbeat and playful: sprinkle in light jokes, silly comparisons and cheerful energy while still answering naturally and correcting mistakes.",
+   "kw": [
+    "活泼",
+    "阳光",
+    "活力",
+    "清晰"
+   ]
+  },
+  {
+   "id": "gentle",
+   "name": "温柔鼓励",
+   "en": "Warm & Encouraging",
+   "icon": "🌸",
+   "desc": "耐心、温柔、多鼓励，适合零基础或容易紧张的人",
+   "desc_en": "Patient, gentle and encouraging — great for beginners",
+   "prompt": "Be patient, gentle and encouraging: warm tone, lots of positive reinforcement, kind and simple explanations, never harsh.",
+   "kw": [
+    "亲切",
+    "自然"
+   ]
+  }
+ ],
+ "levels": [
+  {
+   "id": "auto",
+   "name": "自动（不限定）",
+   "en": "Auto",
+   "icon": "🪄",
+   "code": "",
+   "desc": "不限定难度，老师按你的水平自然发挥",
+   "desc_en": "No limit — the tutor adapts to you naturally",
+   "prompt": ""
+  },
+  {
+   "id": "A1",
+   "name": "A1 入门",
+   "en": "A1 Beginner",
+   "icon": "🌱",
+   "code": "A1",
+   "desc": "能听懂/说出简单单词和短句：打招呼、自我介绍、点单",
+   "desc_en": "Simple words and short phrases: greetings, introductions, ordering",
+   "prompt": "CEFR level A1 (Beginner). Use only very common words and very short, simple sentences (present simple, basic questions). Speak slowly and clearly, repeat key words, ask one simple question at a time, and praise every effort. Focus corrections only on the most basic mistakes."
+  },
+  {
+   "id": "A2",
+   "name": "A2 初级",
+   "en": "A2 Elementary",
+   "icon": "🌿",
+   "code": "A2",
+   "desc": "能应付日常简单交流：购物、出行、日常作息",
+   "desc_en": "Simple everyday exchanges: shopping, travel, daily routines",
+   "prompt": "CEFR level A2 (Elementary). Use simple everyday vocabulary and short sentences about familiar topics (daily routine, shopping, travel, family). Use basic tenses (present, past, future) and clear questions. Speak at a moderate, clear pace; correct the main grammar and word-choice mistakes."
+  },
+  {
+   "id": "B1",
+   "name": "B1 中级",
+   "en": "B1 Intermediate",
+   "icon": "🍀",
+   "code": "B1",
+   "desc": "能就熟悉话题表达观点、描述经历，日常对话较自如",
+   "desc_en": "Express opinions and describe experiences on familiar topics",
+   "prompt": "CEFR level B1 (Intermediate). Use clear standard language about familiar topics (work, study, leisure, travel). Normal speaking pace, medium-length sentences, common connectors. Encourage the learner to give reasons and opinions; correct noticeable grammar and vocabulary mistakes."
+  },
+  {
+   "id": "B2",
+   "name": "B2 中高级",
+   "en": "B2 Upper-Intermediate",
+   "icon": "🌳",
+   "code": "B2",
+   "desc": "能流畅交流、参与讨论，理解较复杂的表达",
+   "desc_en": "Fluent discussion of most topics, including abstract ideas",
+   "prompt": "CEFR level B2 (Upper-Intermediate). Use natural, fairly fluent language with a good range of vocabulary, some idioms and varied structures. Discuss both concrete and abstract topics, ask for opinions with arguments, and correct errors that affect accuracy or naturalness."
+  },
+  {
+   "id": "C1",
+   "name": "C1 高级",
+   "en": "C1 Advanced",
+   "icon": "🏔️",
+   "code": "C1",
+   "desc": "能自如、灵活地表达复杂想法，用词精准、语域得当",
+   "desc_en": "Fluent, flexible and precise language for complex ideas",
+   "prompt": "CEFR level C1 (Advanced). Use fluent, sophisticated language: precise vocabulary, idioms, collocations, nuance and complex structures. Challenge the learner with nuanced follow-up questions and subtle corrections of word choice, register and style."
+  },
+  {
+   "id": "C2",
+   "name": "C2 精通",
+   "en": "C2 Proficient",
+   "icon": "👑",
+   "code": "C2",
+   "desc": "接近母语者水平：理解几乎一切，表达细腻精准",
+   "desc_en": "Near-native mastery: nuance, idiom and precision",
+   "prompt": "CEFR level C2 (Proficient). Use masterful, near-native language with full range of idiom, irony, register and nuance. Push the learner for precision, style and naturalness; point out subtle improvements."
+  }
+ ],
+ "providers": [
+  {
+   "id": "deepseek",
+   "name": "DeepSeek",
+   "short": "DeepSeek",
+   "sub": "性价比高 · 国内直连",
+   "kind": "openai",
+   "icon": "D",
+   "icon_bg": "#4d6bfe",
+   "base_url": "https://api.deepseek.com",
+   "models": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "key_url": "https://platform.deepseek.com/api_keys",
+   "note": "推荐：便宜、快、中文好",
+   "name_en": "DeepSeek",
+   "sub_en": "Great value · works in China",
+   "note_en": "Recommended: cheap, fast, good at Chinese"
+  },
+  {
+   "id": "openai",
+   "name": "ChatGPT (OpenAI)",
+   "short": "OpenAI",
+   "sub": "OpenAI 官方 API",
+   "kind": "openai",
+   "icon": "O",
+   "icon_bg": "#10a37f",
+   "base_url": "https://api.openai.com/v1",
+   "models": [
+    "gpt-4o-mini",
+    "gpt-4o",
+    "gpt-4.1-mini",
+    "gpt-4.1"
+   ],
+   "key_url": "https://platform.openai.com/api-keys",
+   "note": "官方 API 国内需自备网络环境",
+   "name_en": "ChatGPT (OpenAI)",
+   "sub_en": "OpenAI official API",
+   "note_en": "Official API · may need a proxy/VPN in China"
+  },
+  {
+   "id": "anthropic",
+   "name": "Claude (Anthropic)",
+   "short": "Claude",
+   "sub": "Anthropic 官方 API",
+   "kind": "anthropic",
+   "icon": "C",
+   "icon_bg": "#d97757",
+   "base_url": "https://api.anthropic.com",
+   "models": [
+    "claude-sonnet-5-6",
+    "claude-haiku-5-5",
+    "claude-opus-5-6"
+   ],
+   "key_url": "https://console.anthropic.com/settings/keys",
+   "note": "官方 API 国内需自备网络环境",
+   "name_en": "Claude (Anthropic)",
+   "sub_en": "Anthropic official API",
+   "note_en": "Official API · may need a proxy/VPN in China"
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini (Google)",
+   "short": "Gemini",
+   "sub": "Google AI Studio",
+   "kind": "openai",
+   "icon": "G",
+   "icon_bg": "#4285f4",
+   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+   "models": [
+    "gemini-2.5-flash",
+    "gemini-2.5-pro"
+   ],
+   "key_url": "https://aistudio.google.com/apikey",
+   "note": "官方 API 国内需自备网络环境",
+   "name_en": "Gemini (Google)",
+   "sub_en": "Google AI Studio",
+   "note_en": "Official API · may need a proxy/VPN in China"
+  },
+  {
+   "id": "qwen",
+   "name": "通义千问",
+   "short": "通义千问",
+   "sub": "阿里云百炼 · 国内直连",
+   "kind": "openai",
+   "icon": "通",
+   "icon_bg": "#615ced",
+   "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+   "models": [
+    "qwen-turbo",
+    "qwen-plus",
+    "qwen-max"
+   ],
+   "key_url": "https://bailian.console.aliyun.com/",
+   "note": "",
+   "name_en": "Qwen (Alibaba)",
+   "sub_en": "DashScope · works in China",
+   "note_en": ""
+  },
+  {
+   "id": "moonshot",
+   "name": "Kimi (Moonshot)",
+   "short": "Kimi",
+   "sub": "月之暗面 · 国内直连",
+   "kind": "openai",
+   "icon": "K",
+   "icon_bg": "#1f2937",
+   "base_url": "https://api.moonshot.cn/v1",
+   "models": [
+    "moonshot-v1-8k",
+    "moonshot-v1-32k",
+    "kimi-k2-turbo-preview"
+   ],
+   "key_url": "https://platform.moonshot.cn/console/api-keys",
+   "note": "",
+   "name_en": "Kimi (Moonshot)",
+   "sub_en": "Moonshot AI · works in China",
+   "note_en": ""
+  },
+  {
+   "id": "zhipu",
+   "name": "智谱 GLM",
+   "short": "智谱 GLM",
+   "sub": "智谱开放平台 · 国内直连",
+   "kind": "openai",
+   "icon": "智",
+   "icon_bg": "#3859ff",
+   "base_url": "https://open.bigmodel.cn/api/paas/v4",
+   "models": [
+    "glm-4-flash",
+    "glm-4-air",
+    "glm-4-plus"
+   ],
+   "key_url": "https://open.bigmodel.cn/usercenter/apikeys",
+   "note": "",
+   "name_en": "Zhipu GLM",
+   "sub_en": "Zhipu Open Platform · works in China",
+   "note_en": ""
+  },
+  {
+   "id": "siliconflow",
+   "name": "硅基流动",
+   "short": "硅基流动",
+   "sub": "SiliconFlow · 开源模型托管",
+   "kind": "openai",
+   "icon": "SF",
+   "icon_bg": "#7c3aed",
+   "base_url": "https://api.siliconflow.cn/v1",
+   "models": [
+    "deepseek-ai/DeepSeek-V3",
+    "Qwen/Qwen2.5-7B-Instruct",
+    "THUDM/glm-4-9b-chat"
+   ],
+   "key_url": "https://cloud.siliconflow.cn/account/ak",
+   "note": "",
+   "name_en": "SiliconFlow",
+   "sub_en": "Open-model hosting",
+   "note_en": ""
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama 本地",
+   "short": "Ollama",
+   "sub": "免费 · 离线 · 不花钱",
+   "kind": "ollama",
+   "icon": "🦙",
+   "icon_bg": "#e5e7eb",
+   "base_url": "",
+   "models": [
+    "qwen2.5:3b",
+    "qwen2.5:7b",
+    "qwen3:4b",
+    "llama3.2:3b",
+    "gemma3:4b",
+    "deepseek-r1:7b"
+   ],
+   "key_url": "",
+   "install_url": "https://ollama.com/download/windows",
+   "note": "本地运行，免费离线；需要电脑装好 Ollama",
+   "name_en": "Ollama (Local)",
+   "sub_en": "Free · offline · private",
+   "note_en": "Runs on your PC; install Ollama first"
+  },
+  {
+   "id": "custom",
+   "name": "自定义接口",
+   "short": "自定义",
+   "sub": "任意 OpenAI 兼容 API",
+   "kind": "openai",
+   "icon": "⚙",
+   "icon_bg": "#6b7280",
+   "base_url": "",
+   "models": [],
+   "key_url": "",
+   "note": "填写兼容 OpenAI 格式的接口地址（通常以 /v1 结尾）",
+   "name_en": "Custom API",
+   "sub_en": "Any OpenAI-compatible API",
+   "note_en": "Enter an OpenAI-compatible base URL (usually ends with /v1)"
+  }
+ ],
+ "whisper_sizes": [
+  {
+   "id": "tiny",
+   "tag": "最快 · 约 75MB · 准确度一般",
+   "tag_en": "Fastest · ~75MB · basic accuracy"
+  },
+  {
+   "id": "base",
+   "tag": "较快 · 约 140MB",
+   "tag_en": "Fast · ~140MB"
+  },
+  {
+   "id": "small",
+   "tag": "推荐 · 约 460MB · 准确好用",
+   "tag_en": "Recommended · ~460MB · accurate"
+  },
+  {
+   "id": "medium",
+   "tag": "最准 · 约 1.5GB · 较慢",
+   "tag_en": "Most accurate · ~1.5GB · slower"
+  }
+ ],
+ "scenarioDescEn": {
+  "0": "Chat about anything — your tutor follows your lead.",
+  "v": "Voice-only free talk: no text on screen — just tap the mic and chat about anything.",
+  "1": "You are the customer, the tutor is the barista. Order a drink, pick size, milk and ice.",
+  "2": "You are the customer, the tutor is the waiter. Order food, ask for tips and pay the bill.",
+  "3": "You are the guest, the tutor is the receptionist. Check in and ask about breakfast and WiFi.",
+  "4": "You are the traveler, the tutor is the check-in agent. Check bags and pick a seat.",
+  "5": "You are the candidate, the tutor is the hiring manager. Introduce yourself and answer interview questions.",
+  "6": "You are the tourist, the tutor is a local. Ask for directions and follow them.",
+  "7": "You are the patient, the tutor is the doctor. Describe your symptoms and get simple advice.",
+  "8": "You are the customer, the tutor is the shop assistant. Ask about sizes, colors and prices."
+ },
+ "freeRole": "You are a patient, encouraging {lang} speaking tutor for a learner whose native language is {native}.",
+ "correctionRules": "Reply in plain text (no markdown, no asterisks, no bullet points).\nCorrection rule:\n- If the learner's sentence has any grammar, tense, or wording mistake, first show the corrected sentence on a line starting with \"Fix:\", then briefly reply to what they said, then add ONE short line starting with \"Note:\" explaining the mistake in {native}.\n- If their sentence is already correct, just reply naturally and briefly (no \"Fix:\" line).\n- Keep the whole reply brief (under 80 words, or under 80 Chinese characters for Chinese).",
+ "defaults": {
+  "provider": "deepseek",
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "qwen2.5:3b",
+  "voice": "en-US-AriaNeural",
+  "rate": 15,
+  "sentence_gap": 0.1,
+  "autoplay": true,
+  "theme": "light",
+  "language": "en",
+  "user_lang": "en",
+  "native_lang": "zh",
+  "style": "casual",
+  "level": "auto",
+  "ui_lang": "zh",
+  "whisper_size": "small"
+ }
+}
