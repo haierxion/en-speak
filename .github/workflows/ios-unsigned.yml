@@ -1,0 +1,43 @@
+name: iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "手机版（Android + iOS）/lib/**"
+      - "手机版（Android + iOS）/ios/**"
+      - "手机版（Android + iOS）/pubspec.yaml"
+      - "手机版（Android + iOS）/assets/**"
+      - "手机版（Android + iOS）/packages/**"
+      - ".github/workflows/ios-unsigned.yml"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+          cache: true
+      - name: Build iOS (no codesign)
+        run: |
+          cd "手机版（Android + iOS）"
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        run: |
+          cd "手机版（Android + iOS）"
+          rm -rf Payload EN-Speak-unsigned.ipa
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry EN-Speak-unsigned.ipa Payload
+          rm -rf Payload
+          ls -la EN-Speak-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EN-Speak-ios-unsigned-ipa
+          path: "手机版（Android + iOS）/EN-Speak-unsigned.ipa"
+          if-no-files-found: error
