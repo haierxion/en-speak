@@ -7,6 +7,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../core.dart';
 import '../prompts.dart';
+import 'audio_trim.dart';
 import 'edge_tts_client.dart';
 
 /// 微软 Edge 神经语音合成（持久 WebSocket 连接：和桌面版一样握手一次反复用）
@@ -143,8 +144,18 @@ class TtsSession {
           final f = File('${st.tmpDir}/tts_${DateTime.now().microsecondsSinceEpoch}.mp3');
           await f.writeAsBytes(bytes, flush: true);
           final short = item.key.length > 28 ? item.key.substring(0, 28) : item.key;
-          debugPrint('[TTS] synth ok ${_logMs() - t}ms (${item.key.length}ch) "$short…"');
-          if (!item.value.isCompleted) item.value.complete(f.path);
+          // 裁掉 edge-tts 自带的 ~0.2s 首静音 + ~0.8s 尾静音，否则句间停顿永远是 1 秒多
+          final tTrim = _logMs();
+          final wavPath = f.path.replaceAll('.mp3', '.wav');
+          final trimmed = await AudioTrim.trimMp3(f.path, wavPath);
+          final outPath = trimmed ?? f.path;
+          if (trimmed != null) {
+            try {
+              await f.delete();
+            } catch (_) {}
+          }
+          debugPrint('[TTS] synth ok ${_logMs() - t}ms (${item.key.length}ch, trim ${_logMs() - tTrim}ms${trimmed == null ? ' FAILED' : ''}) "$short…"');
+          if (!item.value.isCompleted) item.value.complete(outPath);
         } catch (e) {
           debugPrint('[TTS] write fail: $e');
           if (!item.value.isCompleted) item.value.complete('');
@@ -182,6 +193,7 @@ class TtsSession {
             debugPrint('[TTS] first audio start at ${_logMs()}ms');
             onFirstAudio?.call();
           }
+          debugPrint('[TTS] play #$index begin at ${_logMs()}ms');
           await player.play();
           // 等这一句播完（或被打断）
           var waited = 0;
@@ -196,8 +208,8 @@ class TtsSession {
         }
         if (gen != speaker._gen) break;
         final moreComing = index < _audioFutures.length || !_closed;
+        debugPrint('[TTS] sentence #$index done at ${_logMs()}ms${moreComing ? ', gap ${gapMs}ms' : ''}');
         if (moreComing) {
-          debugPrint('[TTS] sentence #$index done, gap ${gapMs}ms');
           await Future.delayed(Duration(milliseconds: gapMs));
         }
       }
