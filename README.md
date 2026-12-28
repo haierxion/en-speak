@@ -88,13 +88,13 @@
 
 ## 📱 Android 版（预览开发中）
 
-手机版（Flutter 一套代码，未来可出 iOS）源码在 [`mobile/`](mobile/README.md)，与桌面版共用同一套内容
+手机版（Flutter 一套代码，未来可出 iOS）源码在 [`Android 手机版/`](<Android 手机版/README.md>)，与桌面版共用同一套内容
 （14 语言 / 10 家 AI / 5+自定义语气 / CEFR 难度 / 情景 / 纠错 / 评分）。
 预览版已实现：4 Tab（对话 / 情景 / 语音 / 设置）、**本地 Whisper 语音识别**（模型在设置里直链下载）、
 edge-tts 朗读、自定义情景、语音自由对话、结束并评分等；手机内置本地大模型（llama.cpp）等列入后续版本。
 
 ```bash
-cd mobile
+cd "Android 手机版"
 flutter pub get
 flutter build apk --release --target-platform android-arm64
 ```
@@ -161,8 +161,8 @@ Nice, sounds like you're a regular! ...
 
 ## ⚙️ 配置
 
-所有设置保存在 `desktop/config.json`（首次运行自动生成，**含 API Key，已在 `.gitignore` 中排除**），也可以在**设置**界面里改。
-字段说明见 [`desktop/README.md`](desktop/README.md)，结构见 [`desktop/config.example.json`](desktop/config.example.json)。
+所有设置保存在 `Windows 桌面版/config.json`（首次运行自动生成，**含 API Key，已在 `.gitignore` 中排除**），也可以在**设置**界面里改。
+字段说明见 [`Windows 桌面版/README.md`](<Windows 桌面版/README.md>)，结构见 [`Windows 桌面版/config.example.json`](<Windows 桌面版/config.example.json>)。
 
 ## 🗺 Roadmap
 
@@ -217,7 +217,7 @@ Nice, sounds like you're a regular! ...
 <details>
 <summary><b>我的 API Key 安全吗？</b></summary>
 
-安全。Key 只保存在你电脑上的 `desktop/config.json`，只由程序直接发给你选择的 AI 服务商；语音识别在本机完成；没有第三方服务器中转。
+安全。Key 只保存在你电脑上的 `Windows 桌面版/config.json`，只由程序直接发给你选择的 AI 服务商；语音识别在本机完成；没有第三方服务器中转。
 </details>
 
 <details>
@@ -241,22 +241,30 @@ Nice, sounds like you're a regular! ...
 ## 🗂 项目结构
 
 ```
-english-speaking-practice/
+EN Speak/
 ├── README.md               本文件
 ├── LICENSE                 MIT 协议
 ├── .gitignore
 ├── docs/screenshots/       README 截图
-├── desktop/                桌面端全部源码
-└── mobile/                 Android 版（Flutter）源码
-    ├── app.py              后端：窗口 / 录音 / Whisper / 多服务商对话 / edge-tts / 存储
-    ├── ui/index.html       界面：单文件 CSS + HTML + JS
-    ├── assets/             图标（.ico/.png）、GPU 自检语音
-    ├── ENSpeak.spec        PyInstaller 打包配置
-    ├── run_desktop.bat     源码运行
-    ├── build_exe.bat       一键打包
-    ├── requirements.txt    Python 依赖
-    ├── README.md           桌面版详细文档
-    └── config.example.json 配置模板
+├── 文档与计划书/           手机版开发计划书（.md 源文件 + .html 排版版）
+├── Windows 桌面版/         桌面端全部内容
+│   ├── app.py              后端：窗口 / 录音 / Whisper / 多服务商对话 / edge-tts / 存储
+│   ├── ui/index.html       界面：单文件 CSS + HTML + JS
+│   ├── assets/             图标（.ico/.png）、GPU 自检语音
+│   ├── ENSpeak.spec        PyInstaller 打包配置
+│   ├── run_desktop.bat     源码运行
+│   ├── build_exe.bat       一键打包
+│   ├── requirements.txt    Python 依赖
+│   ├── README.md           桌面版详细文档
+│   ├── config.example.json 配置模板
+│   └── dist/               打包好的 ENSpeak.exe + 两个 zip
+└── Android 手机版/         Android 版（Flutter）
+    ├── lib/                Dart 源码（四个页面 + 服务层）
+    ├── android/            Android 工程（含原生 MediaCodec 静音裁剪）
+    ├── packages/edge_tts/  内置的 edge-tts 包（已打 Sec-MS-GEC v2 补丁）
+    ├── assets/data/        与桌面版共用的常量 JSON
+    ├── dist/               打包好的 APK
+    └── README.md           手机版说明
 ```
 
 ## 🤝 贡献 / License

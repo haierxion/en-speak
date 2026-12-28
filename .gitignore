@@ -12,13 +12,13 @@ __pycache__/
 # 密钥与个人配置（不要提交到 GitHub）
 .env
 **/.env
-desktop/config.json
-desktop/chat_history.json
+Windows 桌面版/config.json
+Windows 桌面版/chat_history.json
 **/.env.local
 
 # PyInstaller 打包产物
-desktop/build/
-desktop/dist/
-desktop/dist_lite/
+Windows 桌面版/build/
+Windows 桌面版/dist/
+Windows 桌面版/dist_lite/
 *.log
-mobile/dist/
+Android 手机版/dist/
