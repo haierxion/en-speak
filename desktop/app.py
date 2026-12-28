@@ -513,7 +513,7 @@ DEFAULT_CONFIG = {
     "whisper_device": "auto",         # 语音识别设备：auto（有 N 卡用 GPU，否则 CPU）| cuda | cpu
     "voice": "en-US-AriaNeural",
     "rate": 15,                       # 语速百分比，-20 ~ 30
-    "sentence_gap": 0.16,             # 句间停顿（秒），0.05 ~ 0.6
+    "sentence_gap": 0.10,             # 句间停顿（秒），0.05 ~ 0.6
     "autoplay": True,
     "theme": "light",                 # light | dark
     "scenario": "0",
@@ -714,9 +714,9 @@ def _sanitize_config(cfg):
     except Exception:
         cfg["rate"] = 15
     try:
-        cfg["sentence_gap"] = round(max(0.05, min(0.6, float(cfg.get("sentence_gap", 0.16)))), 2)
+        cfg["sentence_gap"] = round(max(0.05, min(0.6, float(cfg.get("sentence_gap", 0.10)))), 2)
     except Exception:
-        cfg["sentence_gap"] = 0.16
+        cfg["sentence_gap"] = 0.10
     cfg["autoplay"] = bool(cfg.get("autoplay", True))
     if cfg.get("theme") not in ("light", "dark"):
         cfg["theme"] = "light"

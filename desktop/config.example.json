@@ -8,7 +8,7 @@
   "whisper_size": "small",
   "voice": "en-US-AriaNeural",
   "rate": 15,
-  "sentence_gap": 0.16,
+  "sentence_gap": 0.10,
   "autoplay": true,
   "theme": "light",
   "scenario": "0",
