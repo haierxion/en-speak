@@ -61,7 +61,7 @@ a{color:var(--accent)}
 </tr>
 <tr>
 <td>先发哪里？</td>
-<td>1️⃣ 自用真机（免费 Apple ID 7 天签名，或付费账号） → 2️⃣ <strong>TestFlight 内测</strong>（免费、最多 100 内部测试员）→ 3️⃣ 非中国大陆区 App Store（无需备案，最快）→ 4️⃣ 补齐备案后上架中国大陆区。</td>
+<td>1️⃣ 自用真机（免费 Apple ID 7 天签名，或付费账号；<strong>开发期可先用 iPad 当测试机，见 §5.1</strong>）→ 2️⃣ <strong>TestFlight 内测</strong>（免费、最多 100 内部测试员）→ 3️⃣ 非中国大陆区 App Store（无需备案，最快）→ 4️⃣ 补齐备案后上架中国大陆区。</td>
 </tr>
 </tbody>
 </table>
@@ -300,9 +300,9 @@ a{color:var(--accent)}
 - 历史自动保存（按语言:情景分线程）
 - 后续版本（与 Android 同步）：🦙 手机内置本地大模型（llama.cpp）、录音自动断句、导出、发音评测</p>
 </blockquote>
-<p><strong>iOS 首版可先不做的（可选，不强求）</strong>：灵动岛/锁屏实时活动、Apple Watch、快捷指令（Shortcuts）扩展；iPad 大屏双栏见 §5.1（建议首版做，iPhone 版跑通后 +3–5 天）。</p>
-<h3 id="51-ipad">5.1 iPad（苹果平板）支持</h3>
-<p><strong>能用吗？能。</strong> iPad 与 iPhone 共用同一个 App Store 应用包（Flutter 工程默认 <code>TARGETED_DEVICE_FAMILY = 1,2</code>，一台构建同时覆盖 iPhone 和 iPad），不需要做第二个 App。</p>
+<p><strong>iOS 首版可先不做的（可选，不强求）</strong>：iPad 大屏双栏适配（iPad 仅作开发测试机，见 §5.1）、灵动岛/锁屏实时活动、Apple Watch、快捷指令（Shortcuts）扩展。</p>
+<h3 id="51-ipad-iphone">5.1 关于 iPad：只当"开发期测试机"，正式目标是 iPhone</h3>
+<p><strong>定位</strong>：最终要给别人/自己用的是 <strong>iPhone</strong>；iPad 只是手头现成的苹果设备，<strong>开发期间借它来装包调试、验证 iOS 版能不能跑通</strong>（真实设备上验证签名、麦克风、音频会话、Whisper、edge-tts、网络等），<strong>不把 iPad 当发布目标，不做 iPad 大屏优化</strong>（省 3–5 天）。</p>
 <table>
 <thead>
 <tr>
@@ -312,40 +312,35 @@ a{color:var(--accent)}
 </thead>
 <tbody>
 <tr>
-<td>首版体验</td>
-<td>iPad 上<strong>直接可用</strong>：4 Tab、对话、语音、设置、评分全都能用；但首版界面按手机排版，在大屏上会显得"字和卡片被拉宽"（不算不能用，只是不够精致）</td>
+<td>能不能用 iPad 调试？</td>
+<td>能。Flutter iOS 工程默认同时支持 iPhone/iPad（<code>TARGETED_DEVICE_FAMILY = 1,2</code>），iPad 连上 Mac（或无线调试）就能装包；<strong>免费 Apple ID 也能装到自己的 iPad 上测试</strong>（签名 7 天有效），早期试验不花钱</td>
 </tr>
 <tr>
-<td>推荐优化（+3–5 天）：大屏双栏</td>
-<td>宽度 ≥ 840dp 时切到<strong>类桌面版布局</strong>：左侧情景列表 + 右侧对话区（或 iPad 横屏时把「我说过的话」放回右侧栏）；手机竖屏保持现在的 4 Tab。这正好和 Android 平板方案共用同一套响应式代码</td>
+<td>iPad 能验证什么</td>
+<td>代码能否编译启动、签名/描述文件流程、<strong>页面与交互逻辑</strong>、DeepSeek 等 10 家对话、<strong>edge-tts 持久连接与朗读</strong>、<strong>静音裁剪（Swift 版）</strong>、<strong>本地 Whisper 模型下载与识别</strong>、配置/历史持久化、评估评分、<strong>Swift/原生通道</strong>、大部分音频播放</td>
 </tr>
 <tr>
-<td>阅读/输入</td>
-<td>内容区限制最大宽度（如 760dp 居中）避免长行难读；外接蓝牙键盘（妙控键盘）打字、回车发送天然可用；Apple Pencil 无需特殊处理</td>
+<td>iPad 测不出来的（iPhone 才有的）</td>
+<td>① <strong>听筒/扬声器路由</strong>：iPad 没有听筒，iPhone 默认走听筒声音很小 → 必须靠代码里 <code>.playAndRecord + defaultToSpeaker</code> 强制外放，并在真 iPhone 上确认；② <strong>刘海/灵动岛、窄屏排版、键盘遮挡、手指可达性</strong>（iPad 屏幕宽，手机紧凑布局的问题暴露不出来）；③ <strong>性能/内存</strong>：iPad 芯片更强，Whisper 速度不能代表 iPhone（中端/老 iPhone 会慢一些）；④ 蜂窝网络下 edge-tts/模型下载表现；⑤ Face ID/屏幕锁定、来电打断的实际行为</td>
 </tr>
 <tr>
-<td>多任务</td>
-<td>支持 iPad 分屏 / 台前调度（Stage Manager）窗口缩放：布局需响应式（双栏方案本身就能适配）；注意 App Store 新规要求新 SDK 构建的 iPad App 支持可调整窗口，所以建议首版就把响应式做上，或至少保证各宽度不破版</td>
+<td>结论</td>
+<td>iPad 阶段可把"功能逻辑 + 音频管线 + 原生裁剪 + 模型识别"全验证完；<strong>发布前必须找一台真 iPhone 做最终验收</strong>（自己的/借朋友的，或用 TestFlight 让有 iPhone 的测试员装）</td>
 </tr>
 <tr>
-<td>性能</td>
-<td>iPad（A 系列/M 系列芯片 + 大内存）跑本地 Whisper 比手机更快更稳，<code>base</code> 甚至 <code>small</code> 模型体验更好；朗读、edge-tts 无差别</td>
+<td>上线时怎么勾选</td>
+<td>App Store Connect 里「支持设备」只勾 <strong>iPhone</strong>（iPad 用户仍能在 iPad 上以 iPhone 兼容模式运行，不需要额外交 iPad 截图、也不需要过 iPad 分屏窗口要求）；以后想做 iPad 大屏版再单独加回</td>
 </tr>
 <tr>
-<td>音频</td>
-<td>iPad 没有听筒，默认就是扬声器，外放反而更简单；麦克风权限与手机一致</td>
+<td>开发时注意</td>
+<td>iPadOS 16+ 连接 Xcode 真机调试需在 iPad「设置 → 隐私与安全性 → <strong>开发者模式</strong>」打开并重启；首次装包后到「设置 → 通用 → VPN与设备管理」<strong>信任开发者证书</strong>；免费 Apple ID 的 7 天到期后需重新编译安装（或提早升级 $99 账号）</td>
 </tr>
 <tr>
-<td>上架</td>
-<td>App Store 里同一个 App 勾选支持 iPad → 需要额外提交 <strong>iPad 尺寸截图</strong>（如 13"/12.9"）；不勾选 iPad 也能在 iPad 上以"兼容模式"运行（放大版 iPhone 界面），但体验差、且审核可能要求适配，建议直接勾选并做响应式</td>
-</tr>
-<tr>
-<td>演示/定位</td>
-<td>iPad 很适合当"桌面级"口语陪练：横屏 + 键盘 + 分栏，体验最接近桌面版</td>
+<td>还是绕不开 Mac</td>
+<td>iPad 本身不能编译/签名 App → 仍然需要 <strong>Mac + Xcode</strong>（或先用云 Mac 做"能编译出 ipa"的验证，但装到 iPad 真机最好有本地 Mac）</td>
 </tr>
 </tbody>
 </table>
-<p><strong>工期影响</strong>：iPhone 版跑通后，加 iPad 响应式（双栏/限宽/横屏/分屏测试）约 <strong>+3–5 天</strong>；如果把 iPad 当一等公民，测试矩阵里加一台 iPad 即可。</p>
 <hr />
 <h2 id="_2">六、难处与风险（按严重程度排序）</h2>
 <h3 id="61-mac-xcode">6.1 🔴 硬门槛：Mac + Xcode</h3>
@@ -435,7 +430,7 @@ a{color:var(--accent)}
 </ul>
 <h3 id="312">阶段 3：打磨与测试（1–2 周）🧪</h3>
 <ul>
-<li>[ ] 真机矩阵：至少 1 台刘海屏 + 1 台灵动岛机型（iOS 16 / 17 / 18+ 各一台最好）；<strong>iPad 一台</strong>（横/竖屏、分屏、外接键盘；大屏双栏若首版做则一起验）</li>
+<li>[ ] 真机矩阵：<strong>开发期用 iPad 验证功能逻辑/音频/原生裁剪/识别</strong>；<strong>发布前用真 iPhone 验收</strong>（至少 1 台，最好一台刘海屏 + 一台灵动岛机型；借朋友手机或 TestFlight 找 iPhone 测试员）</li>
 <li>[ ] 弱网/无网/来电/切后台/锁屏/静音拨片/蓝牙耳机/耳机拔出 全测</li>
 <li>[ ] 修 bug、内存/发热、启动速度</li>
 <li>[ ] 加「关于」免责声明、内容反馈入口、隐私政策文案</li>
@@ -559,7 +554,7 @@ a{color:var(--accent)}
 <ul>
 <li>[ ] App 名称：EN Speak ／ 副标题：多语种口语陪练（30 字符内）</li>
 <li>[ ] 图标 1024×1024（无透明通道、无圆角）</li>
-<li>[ ] 截图：6.9" / 6.7"（主界面/情景/语音自由对话/评估报告/设置）3–10 张，可用模拟器 + 真机截图；勾选 iPad 时另交 iPad（13"/12.9"）截图</li>
+<li>[ ] 截图：6.9" / 6.7"（主界面/情景/语音自由对话/评估报告/设置）3–10 张，可用模拟器 + 真机截图（仅 iPhone，不需要 iPad 截图）</li>
 <li>[ ] 简介 + 关键词（英语口语、学英语、学口语、AI 外教、英语对话、多语种、CEFR、口语陪练…）</li>
 <li>[ ] 隐私政策 URL（GitHub Pages）；App 隐私标签：不收集数据</li>
 <li>[ ] 年龄分级问卷（AI 聊天 → 12+/17+）</li>
@@ -601,7 +596,7 @@ a{color:var(--accent)}
 <li><strong>应用名/包名</strong>：显示名 <code>EN Speak</code>，Bundle ID <code>com.enspeak.enspeak</code> —— 默认这样。</li>
 <li><strong>工程组织</strong>：在现有「Android 手机版」Flutter 工程里加 <code>ios/</code>（一套代码两平台），需要时把文件夹改名「手机版」—— 默认这样。</li>
 <li><strong>最低系统版本</strong>：iOS 14 或 15+（覆盖绝大多数在用 iPhone）—— 默认 iOS 14+（按插件要求可上调到 15）。</li>
-<li><strong>iPad</strong>：同一 App 同时支持 iPhone + iPad，首版加双栏响应式（+3–5 天）—— 默认这样。</li>
+<li><strong>iPad 的用途</strong>：仅作为开发期测试机（验证功能/音频/原生裁剪/识别）；正式目标 iPhone，不做 iPad 大屏适配；上架只勾 iPhone —— 已按此写入计划书 §5.1。</li>
 </ol>
 <hr />
 <h2 id="_8">十二、一页速览</h2>
