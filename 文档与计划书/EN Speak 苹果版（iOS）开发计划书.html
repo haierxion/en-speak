@@ -60,6 +60,10 @@ a{color:var(--accent)}
 <td>先不买 Mac：用 <strong>云 Mac</strong>（Codemagic / GitHub Actions macOS runner，免费额度或按分钟）完成「能编译出 ipa」；<strong>真机调试与长期打包建议买一台 Mac</strong>（Mac mini M4 约 ¥4,499，或二手 M1 Mac mini 约 ¥2,000）。</td>
 </tr>
 <tr>
+<td>必须上架吗？</td>
+<td><strong>不必</strong>。私人自用可以不上架、不审核、不备案：0 费用路线 = 免费 Apple ID + Xcode 直接装（<strong>7 天到期需重签</strong>）；稳定自用推荐 = $99/年账号 + <strong>TestFlight 装给自己</strong>（无审核、90 天续传一次）。见 §4.5</td>
+</tr>
+<tr>
 <td>先发哪里？</td>
 <td>1️⃣ 自用真机（免费 Apple ID 7 天签名，或付费账号；<strong>开发期可先用 iPad 当测试机，见 §5.1</strong>）→ 2️⃣ <strong>TestFlight 内测</strong>（免费、最多 100 内部测试员）→ 3️⃣ 非中国大陆区 App Store（无需备案，最快）→ 4️⃣ 补齐备案后上架中国大陆区。</td>
 </tr>
@@ -284,6 +288,59 @@ a{color:var(--accent)}
 <li>[ ] 截图：App Store 要求 iPhone 6.9"（或 6.7"）与 6.5" 等尺寸截图 3–10 张（可用模拟器截图：主界面/情景/语音/评估/设置）；应用图标 1024×1024（现成 <code>assets/icon.png</code> 可改）。</li>
 <li>[ ] 关键词/简介：<code>英语口语、学英语、AI 外教、英语对话、口语陪练、多语种、CEFR</code> 等。</li>
 </ul>
+<h3 id="45">4.5 不上架、私人自用怎么装？（三种路线对比）</h3>
+<p><strong>上架 App Store 不是必须的</strong>——自己用完全可以不上架、不审核、不备案。但"要不要花 $99/年"取决于你的设备和有没有 Mac：</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>费用</th>
+<th>有效期</th>
+<th>怎么装</th>
+<th>需要什么</th>
+<th>适合谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. 免费 Apple ID 签名</strong>（Xcode 个人团队）</td>
+<td><strong>¥0</strong></td>
+<td><strong>7 天</strong>（到期 App 打不开，要重新连 Xcode 签名安装；数据一般保留）</td>
+<td>数据线连电脑，Xcode 直接 Run 到 iPhone/iPad（首次要在手机「设置→通用→VPN与设备管理」信任证书；免费账号同时安装的 App/设备数有限）</td>
+<td><strong>本地 Mac + Xcode</strong>（必须能连手机）</td>
+<td>先试验/不介意每周重签一次的人</td>
+</tr>
+<tr>
+<td><strong>B. $99/年 个人开发者账号，不上架，用 TestFlight 装给自己</strong>（推荐长期自用）</td>
+<td>$99/年（≈¥688）</td>
+<td>上传的构建 <strong>90 天</strong>有效，到期重新上传一版即可</td>
+<td>云 Mac 或本地 Mac 打包上传 App Store Connect → iPhone 装 <strong>TestFlight</strong> → 安装自己的 App（自己作为内部测试员，<strong>无需审核</strong>）</td>
+<td>开发者账号 + Mac（可用云 Mac，不必本地连手机）</td>
+<td>想长期稳定用、又没有 Mac / 不想每周重签的人</td>
+</tr>
+<tr>
+<td><strong>B2. $99/年 + Ad Hoc 签名</strong></td>
+<td>$99/年</td>
+<td>描述文件约 1 年</td>
+<td>打一个 Ad Hoc ipa 发给已登记 UDID 的 iPhone，电脑/爱思助手安装</td>
+<td>开发者账号 + Mac；每台设备要登记 UDID（每年最多 100 台）</td>
+<td>自己 + 少数几个朋友</td>
+</tr>
+<tr>
+<td><strong>C. 第三方共享证书 / 企业证书侧载</strong></td>
+<td>免费或几块钱</td>
+<td>随时掉签</td>
+<td>爱思助手等</td>
+<td>—</td>
+<td>❌ 不推荐：掉签、封号、安全风险，也违反 Apple 条款</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键结论：</strong>
+- <strong>只想自己用 → 不需要上架，不需要备案，不需要审核。</strong>
+- <strong>想完全 0 费用 → 路线 A（免费 Apple ID + 自己的/借的 Mac）</strong>，代价是 <strong>7 天重签一次</strong>（只重装，不用改代码，几分钟）。
+- <strong>不想每周折腾 → 路线 B（$99/年 + TestFlight）</strong>：不上架、不审核，<strong>每 90 天上传一次</strong>即可；且上传后可用 iPhone 上的 TestFlight 直接装，<strong>不要求本地 Mac 连手机</strong>（云 Mac 也能完成）。
+- 无论哪条路，<strong>编译都需要 Mac（本地或云 Mac）</strong>——iOS 没有"Windows 直接装"的官方途径。</p>
 <hr />
 <h2 id="ios-android">五、功能清单（iOS 首版目标 = 与 Android 版对齐）</h2>
 <blockquote>
@@ -351,7 +408,7 @@ a{color:var(--accent)}
 </ul>
 <h3 id="62-apple-developer">6.2 🔴 Apple Developer 账号与签名</h3>
 <ul>
-<li>$99/年；个人账号注册需要身份证件与双重认证（审核 1–3 天）；免费账号 7 天签名过期。</li>
+<li>$99/年；个人账号注册需要身份证件与双重认证（审核 1–3 天）。<strong>不上架自用可先不买</strong>：免费 Apple ID 也能签名装到自己设备（7 天过期，需连接 Mac 重签），见 §4.5。</li>
 <li>证书/描述文件一年有效，到期需重新签名重装（TestFlight 构建 90 天有效）。</li>
 <li>对策：预算列进计划；早期用免费 Apple ID 仅验证 7 天，确定要做再付费。</li>
 </ul>
@@ -544,8 +601,8 @@ a{color:var(--accent)}
 </tr>
 <tr>
 <td><strong>合计（最低）</strong></td>
-<td><strong>约 ¥688/年</strong>（已有 Mac + iPhone）</td>
-<td>不含新购 Mac</td>
+<td><strong>¥0</strong>（路线 A：免费 Apple ID + 已有/借的 Mac，7 天重签一次）或 <strong>约 ¥688/年</strong>（路线 B：$99 + TestFlight，90 天续传一次；已有 Mac）</td>
+<td>不含新购 Mac；见 §4.5</td>
 </tr>
 </tbody>
 </table>
@@ -590,7 +647,7 @@ a{color:var(--accent)}
 <h2 id="_7">十一、需要确认的决定（按默认执行）</h2>
 <ol>
 <li><strong>Mac</strong>：有没有 Mac？没有的话先买 Mac mini 还是先用云 Mac 编译？—— 默认：先云 Mac 验证编译，要长期维护/真机调试就买 Mac mini。</li>
-<li><strong>开发者账号</strong>：个人 $99/年，是否愿意？（不做 App Store 的话可以只用免费 7 天签名自用，但 7 天过期太麻烦）</li>
+<li><strong>开发者账号 / 上架</strong>：先不上架、私人自用——是否接受「0 费用 + 7 天重签」的路线 A，还是上「$99/年 + TestFlight 自用」的路线 B（推荐长期）？—— 默认：先按路线 A 做出来试用，觉得顺手再升级路线 B。</li>
 <li><strong>上架区域</strong>：先非中国大陆区上架 + TestFlight（最快），中国大陆区等备案 —— 默认这样。</li>
 <li><strong>审核测试 Key</strong>：用单独建一个 DeepSeek Key（低额度、仅审核用）放在审核备注里 —— 默认这样。</li>
 <li><strong>应用名/包名</strong>：显示名 <code>EN Speak</code>，Bundle ID <code>com.enspeak.enspeak</code> —— 默认这样。</li>
