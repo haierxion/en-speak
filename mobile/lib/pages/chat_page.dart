@@ -12,6 +12,7 @@ import '../services/audio_trim.dart';
 import '../services/llm.dart';
 import '../services/tts_audio.dart';
 import '../widgets/common.dart';
+import 'custom_lang_page.dart';
 import 'eval_page.dart';
 import 'tone_page.dart';
 
@@ -310,8 +311,12 @@ class _ChatPageState extends State<ChatPage> {
       context,
       title: st.tr('我的语言（语音识别 / 例句 / 提示）', 'My language (speech recognition / opener / hints)'),
       current: cur,
-      options: [for (final l in K.userLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
+      options: [
+        for (final l in K.userLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString())),
+        SheetOption(value: '__manage__', title: st.tr('➕ 自定义 / 管理语言…', '➕ Custom / manage languages…')),
+      ],
     );
+    if (v == '__manage__') { await _manageCustomLangs(); return; }
     if (v == null || v == cur) return;
     if (_recording) await _cancelRecording();
     await gTts.stop();
@@ -325,9 +330,29 @@ class _ChatPageState extends State<ChatPage> {
       context,
       title: st.tr('AI 回答 / 学习语言（回复 / 朗读 / 情景名与示例）', 'AI reply / learning language'),
       current: cur,
-      options: [for (final l in K.aiLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
+      options: [
+        for (final l in K.aiLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString())),
+        SheetOption(
+          value: '__add__',
+          title: st.tr('➕ 自定义学习语言…', '➕ Custom learning language…'),
+          subtitle: st.tr('添加下拉里没有的语言：韩语、葡萄牙语、意大利语…（自选音色）', 'Add a language not listed: Korean, Portuguese, Italian… (pick a voice)'),
+        ),
+      ],
     );
-    if (v == null || v == cur) return;
+    if (v == null) return;
+    if (v == '__add__') {
+      final id = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const CustomLangEditPage()));
+      if (id == null || !mounted) return;
+      if (_recording) await _cancelRecording();
+      await gTts.stop();
+      final newUser = st.userLang == 'zh' ? 'zh' : id;
+      await st.setLanguages(newUser, id);
+      if (mounted) setState(() { _trans.clear(); });
+      if (mounted) showToast(context, '${st.tr('学习语言：', 'Learning language: ')}${st.langName(id)}');
+      if (gState.aiNeedsScenarioI18n) LlmService.ensureScenarioI18n(gState);
+      return;
+    }
+    if (v == cur) return;
     if (_recording) await _cancelRecording();
     await gTts.stop();
     // 学习语言切到哪，识别/默认示例也跟着切；「我的语言」选的是中文则保持中文（双语练习）
@@ -336,6 +361,10 @@ class _ChatPageState extends State<ChatPage> {
     if (mounted) setState(() { _trans.clear(); });
     if (mounted) showToast(context, '${st.tr('学习语言：', 'Learning language: ')}${st.langName(v)}');
     if (gState.aiNeedsScenarioI18n) LlmService.ensureScenarioI18n(gState);
+  }
+
+  Future<void> _manageCustomLangs() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CustomLangPage()));
   }
 
   Future<void> _pickStyle() async {

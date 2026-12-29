@@ -154,10 +154,10 @@ class _CustomLangEditPageState extends State<CustomLangEditPage> {
       'voice': _voice,
       'fix_tts': _fix.text.trim(),
     };
-    await st.saveCustomLang(data, editId: widget.existing?['id']?.toString());
+    final id = await st.saveCustomLang(data, editId: widget.existing?['id']?.toString());
     if (!mounted) return;
     showToast(context, st.tr('已保存自定义语言', 'Custom language saved'));
-    Navigator.pop(context);
+    Navigator.pop(context, id);
   }
 
   InputDecoration _dec(String hint) => InputDecoration(hintText: hint, border: const OutlineInputBorder(), isDense: true);
