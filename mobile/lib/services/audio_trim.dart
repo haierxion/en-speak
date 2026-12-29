@@ -1,6 +1,8 @@
-import 'dart:io' show Platform;
+import 'dart:io';
 
 import 'package:flutter/services.dart';
+
+import 'tts_diag.dart';
 
 /// 原生音频通道 `enspeak/audio`（Android: MainActivity.kt / iOS: AppDelegate.swift）
 ///  - trimMp3：用系统解码器把 edge-tts 的 MP3 解码并裁掉首尾静音，输出 WAV（PCM16）
@@ -11,12 +13,23 @@ class AudioTrim {
 
   static Future<String?> trimMp3(String mp3Path, String wavPath, {int marginMs = 30}) async {
     try {
-      return await _ch.invokeMethod<String>('trimMp3', {
+      final out = await _ch.invokeMethod<String>('trimMp3', {
         'input': mp3Path,
         'output': wavPath,
         'marginMs': marginMs,
       });
-    } catch (_) {
+      if (out == null || out.isEmpty) {
+        TtsDiag.add('trim: 返回空，改播原 mp3');
+        return null;
+      }
+      final f = File(out);
+      if (!f.existsSync() || f.lengthSync() <= 44) {
+        TtsDiag.add('trim: 产物缺失/为空 (${f.existsSync() ? f.lengthSync() : -1}B)，改播原 mp3');
+        return null;
+      }
+      return out;
+    } catch (e) {
+      TtsDiag.add('trim FAILED: $e');
       return null;
     }
   }
@@ -25,6 +38,9 @@ class AudioTrim {
     if (!Platform.isIOS) return;
     try {
       await _ch.invokeMethod<void>('audioMode', mode);
-    } catch (_) {}
+      TtsDiag.add('audioMode($mode) ok');
+    } catch (e) {
+      TtsDiag.add('audioMode($mode) FAILED: $e');
+    }
   }
 }

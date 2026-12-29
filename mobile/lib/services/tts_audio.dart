@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:just_audio/just_audio.dart';
 
 import '../core.dart';
 import '../prompts.dart';
 import 'audio_trim.dart';
 import 'edge_tts_client.dart';
+import 'tts_diag.dart';
 
 /// 微软 Edge 神经语音合成（持久 WebSocket 连接：和桌面版一样握手一次反复用）
 class TtsService {
@@ -39,6 +39,7 @@ class TtsSession {
   final StringBuffer _buf = StringBuffer();
   final List<Future<String>> _audioFutures = [];
   final List<MapEntry<String, Completer<String>>> _synthQueue = [];
+  final Map<String, String> _fallbackMp3 = {}; // 裁剪后的 wav 路径 → 原始 mp3 路径（播 wav 失败时回退）
   final List<Completer<void>> _waiters = [];
   int _inflight = 0;
   bool _closed = false;
@@ -51,7 +52,7 @@ class TtsSession {
         voice = (st.cfg['voice'] ?? '').toString(),
         ratePercent = int.tryParse('${st.cfg['rate']}') ?? 15,
         gapMs = ((double.tryParse('${st.cfg['sentence_gap']}') ?? 0.10) * 1000).round() {
-    debugPrint('[TTS] session start rate=$ratePercent% gap=${gapMs}ms voice=$voice');
+    TtsDiag.add('session start rate=$ratePercent% gap=${gapMs}ms voice=$voice');
   }
 
   void _notify() {
@@ -150,18 +151,16 @@ class TtsSession {
           final trimmed = await AudioTrim.trimMp3(f.path, wavPath);
           final outPath = trimmed ?? f.path;
           if (trimmed != null) {
-            try {
-              await f.delete();
-            } catch (_) {}
+            _fallbackMp3[trimmed] = f.path; // 保留 mp3 以便回退
           }
-          debugPrint('[TTS] synth ok ${_logMs() - t}ms (${item.key.length}ch, trim ${_logMs() - tTrim}ms${trimmed == null ? ' FAILED' : ''}) "$short…"');
+          TtsDiag.add('synth ok ${_logMs() - t}ms (${item.key.length}ch, trim ${_logMs() - tTrim}ms${trimmed == null ? ' FAILED→mp3' : '→wav'}) "$short…"');
           if (!item.value.isCompleted) item.value.complete(outPath);
         } catch (e) {
-          debugPrint('[TTS] write fail: $e');
+          TtsDiag.add('write fail: $e');
           if (!item.value.isCompleted) item.value.complete('');
         }
       }).catchError((e) {
-        debugPrint('[TTS] synth fail ${_logMs() - t}ms: $e');
+        TtsDiag.add('synth FAIL ${_logMs() - t}ms: $e');
         if (!item.value.isCompleted) item.value.complete('');
       }).whenComplete(() {
         _inflight--;
@@ -186,14 +185,25 @@ class TtsSession {
         index++;
         if (path.isEmpty) continue;
         try {
-          await player.setFilePath(path);
+          try {
+            await player.setFilePath(path);
+          } catch (e) {
+            TtsDiag.add('setFilePath 失败: $e');
+            final fb = _fallbackMp3[path];
+            if (fb != null && fb != path) {
+              TtsDiag.add('回退播放原 mp3');
+              await player.setFilePath(fb);
+            } else {
+              rethrow;
+            }
+          }
           if (gen != speaker._gen) break;
           if (!_firstPlayed) {
             _firstPlayed = true;
-            debugPrint('[TTS] first audio start at ${_logMs()}ms');
+            TtsDiag.add('first audio start at ${_logMs()}ms');
             onFirstAudio?.call();
           }
-          debugPrint('[TTS] play #$index begin at ${_logMs()}ms');
+          TtsDiag.add('play #$index begin at ${_logMs()}ms');
           await player.play();
           // 等这一句播完（或被打断）
           var waited = 0;
@@ -204,11 +214,11 @@ class TtsSession {
             if (waited > 120000) break;
           }
         } catch (e) {
-          debugPrint('[TTS] play err: $e');
+          TtsDiag.add('play err: $e');
         }
         if (gen != speaker._gen) break;
         final moreComing = index < _audioFutures.length || !_closed;
-        debugPrint('[TTS] sentence #$index done at ${_logMs()}ms${moreComing ? ', gap ${gapMs}ms' : ''}');
+        TtsDiag.add('sentence #$index done at ${_logMs()}ms${moreComing ? ', gap ${gapMs}ms' : ''}');
         if (moreComing) {
           await Future.delayed(Duration(milliseconds: gapMs));
         }
@@ -221,7 +231,7 @@ class TtsSession {
       try {
         await player.stop();
       } catch (_) {}
-      debugPrint('[TTS] run end at ${_logMs()}ms');
+      TtsDiag.add('run end at ${_logMs()}ms');
     }
   }
 }

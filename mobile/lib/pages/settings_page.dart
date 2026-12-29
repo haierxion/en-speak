@@ -7,6 +7,7 @@ import '../globals.dart';
 import '../services/asr.dart';
 import '../widgets/common.dart';
 import 'custom_lang_page.dart';
+import 'tts_diag_page.dart';
 
 /// ⚙️ 设置页（对应桌面设置弹窗：对话引擎 / 纠错解释·母语 / 老师的声音 / 语音识别 / 外观 / 关于）
 class SettingsPage extends StatefulWidget {
@@ -394,6 +395,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   onChanged: (v) => st.setValue('autoplay', v),
                 ),
               ],
+            ),
+          ),
+
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Text('🩺', style: TextStyle(fontSize: 20)),
+              title: Text(st.tr('语音诊断', 'Voice diagnostics')),
+              subtitle: Text(st.tr('朗读没声音时点这里：测试朗读并查看每一步日志', 'If playback is silent: run a test and view the log')),
+              trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TtsDiagPage())),
             ),
           ),
 
