@@ -232,7 +232,7 @@ EvalPrompt buildEvalPrompt(AppState st, List<Map<String, dynamic>> history) {
       'If the learner is practising bilingually and speaks ${user['native']}, evaluate how clearly they express ideas '
       'and how well they use any ${ai['native']} they attempt; base the CEFR level mainly on their ${ai['native']} ability. '
       'Write summary, strengths, improvements and advice in ${native['native']} (${nativeEn}), the learner\'s native language; '
-      'keep English example sentences/excerpts in English. '
+      'keep example sentences/excerpts in the language they appear in. '
       'Return ONLY a valid JSON object (no markdown fences, no extra text) with exactly this schema:\n'
       '{"cefr":"B1","overall":72,"scores":{"grammar":70,"vocabulary":68,"fluency":74,"naturalness":66,"interaction":80},'
       '"summary":"2-3 sentences overall evaluation","strengths":["...","..."],"improvements":["...","..."],"advice":["...","..."]}\n'

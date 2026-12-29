@@ -508,6 +508,7 @@ class _ChatPageState extends State<ChatPage> {
     final sc = st.currentScenario;
     final isFree = sc['id'] == '0';
     final say = st.langSay(st.userLang);
+    final sayAi = st.langSay(st.aiLang);
     final opener = st.scOpener(sc);
     final quick = K.scenarios.where((s) => s['id'] != '0' && s['voice_only'] != true).take(4).toList();
     return ListView(
@@ -531,8 +532,8 @@ class _ChatPageState extends State<ChatPage> {
         const SizedBox(height: 8),
         Text(
           isFree
-              ? st.tr('选一个情景，或者直接自由对话。点击下方麦克风说$say，老师会自然回应你、纠正你的表达，并用地道发音朗读。',
-                  'Pick a scenario or just chat freely. Tap the mic and speak — the tutor replies naturally, corrects your mistakes and reads the reply aloud.')
+              ? st.tr('选一个情景，或者直接自由对话。点击下方麦克风说$say，老师会用$sayAi自然回应你、纠正你的表达，并用地道发音朗读。',
+                  'Pick a scenario or just chat freely. Tap the mic and speak — the tutor replies in $sayAi naturally, corrects your mistakes and reads the reply aloud.')
               : (st.scDesc(sc).isNotEmpty ? st.scDesc(sc) : st.tr('点击下方麦克风开始对话', 'Tap the mic below to start')),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13.5, height: 1.6, color: cs.onSurfaceVariant),
