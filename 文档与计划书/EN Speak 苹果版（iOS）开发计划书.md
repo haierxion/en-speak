@@ -1,7 +1,7 @@
 # EN Speak 苹果版（iOS）开发计划书
 
 > 目标：在 **iPhone / iPad** 上做出与 Android 版、桌面版功能对齐的 EN Speak（不阉割）。
-> 前提：Android 版（`D:\EN Speak\手机版（Android + iOS）`，Flutter）已跑通并有真机验证；iOS 版**直接复用同一份 Flutter 工程**，新增 `ios/` 平台与少量苹果专属实现。
+> 前提：Android 版（`D:\EN Speak\mobile`，Flutter）已跑通并有真机验证；iOS 版**直接复用同一份 Flutter 工程**，新增 `ios/` 平台与少量苹果专属实现。
 >
 > 编写日期：2026-12-28　｜　基准：桌面版 v1.1.0 · Android 预览版 v0.1.0（commit `8955959`）
 
@@ -25,15 +25,15 @@
 
 | 资产 | 位置 | iOS 是否复用 |
 |---|---|---|
-| Flutter 工程与全部页面（对话/情景/语音/设置/评估/自定义语气/自定义情景） | `手机版（Android + iOS）/lib/` | ✅ 100% 复用 |
-| 常量（14 语言、10 服务商、5 风格、CEFR 难度、情景、提示词、纠错规则） | `手机版（Android + iOS）/assets/data/constants.json` | ✅ 原样复用 |
+| Flutter 工程与全部页面（对话/情景/语音/设置/评估/自定义语气/自定义情景） | `mobile/lib/` | ✅ 100% 复用 |
+| 常量（14 语言、10 服务商、5 风格、CEFR 难度、情景、提示词、纠错规则） | `mobile/assets/data/constants.json` | ✅ 原样复用 |
 | LLM 客户端（OpenAI 兼容 / Anthropic / Ollama，流式 SSE、非流式） | `lib/services/llm.dart` | ✅ 纯 Dart HTTP，复用 |
 | edge-tts 持久连接客户端（含 Sec-MS-GEC v2 算法） | `lib/services/edge_tts_client.dart` + `lib/edge_tts_drm_v2.dart` | ✅ dart:io WebSocket，iOS 可用 |
 | 流式逐句朗读会话（TtsSession） | `lib/services/tts_audio.dart` | ✅ 复用；只改「静音裁剪」的调用实现 |
 | 本地 Whisper 识别（sherpa-onnx，tiny/base/small 直链下载） | `lib/services/asr.dart` | ✅ 复用（sherpa_onnx 包自带 iOS 平台库 `sherpa_onnx_ios`） |
 | 录音（record 插件）/ 播放（just_audio 插件） | `asr.dart` / `tts_audio.dart` | ✅ 插件均支持 iOS，需配置权限文案与音频会话 |
 | 配置与历史存储（JSON，app 文档目录） | `lib/core.dart` | ✅ 复用（iOS 沙盒路径由 path_provider 自动适配） |
-| APK 的外壳工程（android/） | `手机版（Android + iOS）/android/` | ❌ iOS 不用，但可参照其 Manifest 权限/配置 |
+| APK 的外壳工程（android/） | `mobile/android/` | ❌ iOS 不用，但可参照其 Manifest 权限/配置 |
 | MediaCodec 静音裁剪（Kotlin） | `android/.../MainActivity.kt` | ❌ 需 iOS 版（Swift，见 §4.3） |
 
 ---
@@ -69,7 +69,7 @@
 - [x] ~~在工程执行 `flutter create --platforms ios .`~~ **已在 Windows 上生成 `ios/`**（不改任何现有代码）
 - [ ] （在 Mac 上首次 `pod install` 时）确认 `ios/Podfile` 的 `platform :ios, '15.0'`（工程模板默认的最低版本是 15.0，与计划一致）
 - [ ] 首次 `flutter build ios --no-codesign` 验证无签名能编译通过（可先用云 Mac 跑）
-- [x] 文件夹已统一命名为「手机版（Android + iOS）」（同时包含 android/ 与 ios/）
+- [x] 文件夹已统一命名为「mobile」（同时包含 android/ 与 ios/）
 
 ### 4.2 账号、签名与分发
 - [ ] 注册 **Apple Developer Program**（个人，$99/年；需 Apple ID、双重认证、身份证信息用于个人开发者身份校验）
@@ -126,10 +126,10 @@
 > 详细版另见 `iOS 路线A 免费签名安装指南（Mac 照着做）.md`。这里写要点。
 
 1. **Mac 准备**：装 Xcode（App Store 免费）→ 打开一次同意协议 → `sudo xcodebuild -runFirstLaunch`；安装 CocoaPods：`brew install cocoapods`（或 `sudo gem install cocoapods`）。
-2. **拿到工程**：把 `D:\EN Speak\手机版（Android + iOS）` 整个文件夹拷到 Mac（或 `git clone` 仓库）。
+2. **拿到工程**：把 `D:\EN Speak\mobile` 整个文件夹拷到 Mac（或 `git clone` 仓库）。
 3. **首次编译**：
    ```bash
-   cd "手机版（Android + iOS）"
+   cd "mobile"
    flutter pub get
    cd ios && pod install && cd ..
    ```
@@ -370,7 +370,7 @@
 3. **上架区域**：先非中国大陆区上架 + TestFlight（最快），中国大陆区等备案 —— 默认这样。
 4. **审核测试 Key**：用单独建一个 DeepSeek Key（低额度、仅审核用）放在审核备注里 —— 默认这样。
 5. **应用名/包名**：显示名 `EN Speak`，Bundle ID `com.enspeak.enspeak` —— 默认这样。
-6. **工程组织**：在现有「手机版（Android + iOS）」Flutter 工程里加 `ios/`（一套代码两平台），需要时把文件夹改名「手机版」—— 默认这样。
+6. **工程组织**：在现有「mobile」Flutter 工程里加 `ios/`（一套代码两平台），需要时把文件夹改名「手机版」—— 默认这样。
 7. **最低系统版本**：iOS 15+（Flutter 3.50 模板默认 `IPHONEOS_DEPLOYMENT_TARGET = 15.0`，保留 15.0）。
 8. **iPad 的用途**：仅作为开发期测试机（验证功能/音频/原生裁剪/识别）；正式目标 iPhone，不做 iPad 大屏适配；上架只勾 iPhone —— 已按此写入计划书 §5.1。
 

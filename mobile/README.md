@@ -43,7 +43,7 @@ Fix/Note 纠错、回复翻译、对话历史、结束并评分（CEFR 报告）
 环境：Flutter 3.50+、JDK 17、Android SDK（platform 36+，build-tools）
 
 ```bash
-cd "Android 手机版"
+cd "mobile"
 flutter pub get
 flutter build apk --release --target-platform android-arm64
 # 产物：build/app/outputs/flutter-apk/app-release.apk

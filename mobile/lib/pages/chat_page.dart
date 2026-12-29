@@ -308,27 +308,12 @@ class _ChatPageState extends State<ChatPage> {
       context,
       title: st.tr('我的语言（语音识别 / 例句 / 提示）', 'My language (speech recognition / opener / hints)'),
       current: cur,
-      options: [for (final l in K.langs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
+      options: [for (final l in K.userLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
     );
     if (v == null || v == cur) return;
     if (_recording) await _cancelRecording();
     await gTts.stop();
-    await st.setLanguages(v, st.aiLang);
-    if (mounted) setState(() { _trans.clear(); });
-  }
-
-  Future<void> _pickAiLang() async {
-    final cur = st.aiLang;
-    final v = await showPickSheet<String>(
-      context,
-      title: st.tr('AI 回答语言（回复 / 朗读 / 情景名）', 'AI reply language (replies / voice / scenario names)'),
-      current: cur,
-      options: [for (final l in K.langs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
-    );
-    if (v == null || v == cur) return;
-    if (_recording) await _cancelRecording();
-    await gTts.stop();
-    await st.setLanguages(st.userLang, v);
+    await st.setLanguages(v, 'en');
     if (mounted) setState(() { _trans.clear(); });
   }
 
@@ -442,7 +427,6 @@ class _ChatPageState extends State<ChatPage> {
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         children: [
           _chip('👤', st.langName(st.userLang), _pickUserLang, tip: st.tr('我说', 'I speak')),
-          _chip('🤖', st.langName(st.aiLang), _pickAiLang, tip: st.tr('AI 回答', 'AI speaks')),
           _chip('🎭', stl, _pickStyle),
           _chip('📶', '${lv['icon'] ?? ''} ${st.levelLabel(lv)}', _pickLevel),
         ],

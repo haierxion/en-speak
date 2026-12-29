@@ -45,6 +45,10 @@ class K {
   static List<Map<String, dynamic>> voicesOf(String langId) =>
       List<Map<String, dynamic>>.from(lang(langId)['voices'] as List);
 
+  /// 手机版精简语言：我的语言只留「中文 + 英语」（AI 回答固定英语，见 _sanitize）
+  static List<Map<String, dynamic>> get userLangs =>
+      langs.where((l) => l['id'] == 'en' || l['id'] == 'zh').toList();
+
   /// 某风格在某 AI 语言下的推荐音色（与桌面版 _recommended_voice 一致）
   static String recommendedVoice(String styleId, String langId) {
     final lang = K.lang(langId);
@@ -157,8 +161,8 @@ class AppState extends ChangeNotifier {
     cs['prompt'] = (cs['prompt'] ?? '').toString().trim();
     cfg['custom_style'] = cs;
     if (K.providers.every((p) => p['id'] != cfg['provider'])) cfg['provider'] = 'deepseek';
-    if (K.langs.every((l) => l['id'] != cfg['language'])) cfg['language'] = 'en';
-    if (K.langs.every((l) => l['id'] != cfg['user_lang'])) cfg['user_lang'] = cfg['language'];
+    cfg['language'] = 'en'; // AI 回答语言固定英语
+    if (cfg['user_lang'] != 'en' && cfg['user_lang'] != 'zh') cfg['user_lang'] = 'en'; // 我的语言只留中文/英语
     if (K.langs.every((l) => l['id'] != cfg['native_lang'])) cfg['native_lang'] = 'zh';
     if (K.styles.every((s) => s['id'] != cfg['style']) && cfg['style'] != 'custom') cfg['style'] = 'casual';
     if (cfg['style'] == 'custom' && (cs['prompt'] as String).isEmpty) cfg['style'] = 'casual';

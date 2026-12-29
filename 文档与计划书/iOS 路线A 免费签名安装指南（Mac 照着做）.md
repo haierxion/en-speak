@@ -24,10 +24,10 @@
 把 Windows 上的整个文件夹拷过去（U 盘/网盘/局域网，或 git clone）：
 
 ```
-D:\EN Speak\手机版（Android + iOS）\      →  拷贝到 Mac（比如 ~/en_speak_mobile）
+D:\EN Speak\mobile\      →  拷贝到 Mac（比如 ~/en_speak_mobile）
 ```
 
-> 只需要 `手机版（Android + iOS）` 这个文件夹（内有 `lib/`、`android/`、`ios/`、`packages/`、`assets/`、`pubspec.yaml`）；不需要 `build/`、`.dart_tool/`、`.venv`。
+> 只需要 `mobile` 这个文件夹（内有 `lib/`、`android/`、`ios/`、`packages/`、`assets/`、`pubspec.yaml`）；不需要 `build/`、`.dart_tool/`、`.venv`。
 
 在 Mac 终端：
 
@@ -82,7 +82,7 @@ cd ios && pod install && cd ..
 ### 步骤
 
 1. **等云端编译出 ipa**：GitHub 仓库自带工作流 `.github/workflows/ios-unsigned.yml`（GitHub Actions 的 macOS 机器免费编译，公开仓库不占额度）。
-   - 触发方式：仓库 Actions 页面 → **iOS unsigned IPA** → Run workflow；或改 `手机版（Android + iOS）/` 下任意代码自动触发。
+   - 触发方式：仓库 Actions 页面 → **iOS unsigned IPA** → Run workflow；或改 `mobile/` 下任意代码自动触发。
    - 跑完后在该次运行页面底部下载产物 **`EN-Speak-ios-unsigned-ipa`**（解压得到 `EN-Speak-unsigned.ipa`）。
 2. **Windows 准备**：
    - 安装微软商店的 **Apple Devices**（或 iTunes）——提供 Apple 移动设备 USB 驱动；
@@ -163,6 +163,6 @@ cd ios && pod install && cd ..
 
 ## 八、一页速览
 
-- 拷贝 `手机版（Android + iOS）\` 到 Mac → `flutter pub get` → `pod install` → 打开 `ios/Runner.xcworkspace` → Signing 选 Personal Team → 选设备点 ▶
+- 拷贝 `mobile\` 到 Mac → `flutter pub get` → `pod install` → 打开 `ios/Runner.xcworkspace` → Signing 选 Personal Team → 选设备点 ▶
 - 免费 Apple ID 7 天有效；到期连 Mac 重装不删数据
 - 重点验收：**句间停顿**（0.08s vs 0.50s 听感 & 日志 `gap=` / `play begin`）、**首句加载**（`first audio start` ≈ 0.8–1.5s）、**静音裁剪**（日志无 `FAILED`）、**语速**（-20% vs +30%）、**静音拨片/外放**
