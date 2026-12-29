@@ -163,7 +163,7 @@ class AppState extends ChangeNotifier {
     if (K.providers.every((p) => p['id'] != cfg['provider'])) cfg['provider'] = 'deepseek';
     cfg['language'] = 'en'; // AI 回答语言固定英语
     if (cfg['user_lang'] != 'en' && cfg['user_lang'] != 'zh') cfg['user_lang'] = 'en'; // 我的语言只留中文/英语
-    if (K.langs.every((l) => l['id'] != cfg['native_lang'])) cfg['native_lang'] = 'zh';
+    if (cfg['native_lang'] != 'zh' && cfg['native_lang'] != 'en') cfg['native_lang'] = 'zh'; // 母语只留中文/英文
     if (K.styles.every((s) => s['id'] != cfg['style']) && cfg['style'] != 'custom') cfg['style'] = 'casual';
     if (cfg['style'] == 'custom' && (cs['prompt'] as String).isEmpty) cfg['style'] = 'casual';
     if (K.levels.every((l) => l['id'] != cfg['level'])) cfg['level'] = 'auto';

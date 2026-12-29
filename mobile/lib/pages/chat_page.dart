@@ -287,7 +287,7 @@ class _ChatPageState extends State<ChatPage> {
     final lang = await showPickSheet<String>(
       context,
       title: st.tr('翻译成…', 'Translate into…'),
-      options: [for (final l in K.langs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
+      options: [for (final l in K.userLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
     );
     if (lang == null || !mounted) return;
     setState(() => _translating.add(idx));

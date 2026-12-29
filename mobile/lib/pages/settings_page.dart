@@ -305,7 +305,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   context,
                   title: st.tr('母语', 'Native language'),
                   current: st.nativeLang,
-                  options: [for (final l in K.langs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
+                  options: [for (final l in K.userLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
                 );
                 if (v != null) await st.setValue('native_lang', v);
               },
@@ -524,9 +524,9 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('EN Speak · ${st.tr('多语种口语陪练（Android 预览版）', 'Speaking Practice (Android preview)')}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('EN Speak · ${st.tr('英语口语陪练（Android 预览版）', 'English Speaking Practice (Android preview)')}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text('v0.1.0 · ${st.tr('与桌面版 v1.1 同源（提示词 / 语言 / 风格 / 难度 / 情景 / 评分）', 'same logic as desktop v1.1 (prompts / languages / styles / levels / scenarios / evaluation)')}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                Text('v0.1.0 · ${st.tr('中文 / 英文 双语口语陪练（提示词 / 风格 / 难度 / 情景 / 评分与桌面版同源）', 'Chinese / English speaking practice (same logic as desktop: prompts / styles / levels / scenarios / evaluation)')}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                 const SizedBox(height: 6),
                 SelectableText('https://github.com/haierxion/english-speaking-practice', style: TextStyle(fontSize: 12, color: cs.primary)),
               ],
