@@ -7,7 +7,10 @@ import '../prompts.dart';
 
 class LlmException implements Exception {
   final String message;
-  LlmException(this.message);
+
+  /// 是否值得自动重试（网络抖动 / 超时 / 服务端 429、5xx）
+  final bool retryable;
+  LlmException(this.message, {this.retryable = false});
   @override
   String toString() => message;
 }
@@ -37,6 +40,10 @@ class LlmService {
     } catch (_) {}
     if (code == 401) return LlmException('$name API Key 无效，请在「设置」里检查');
     if (code == 402) return LlmException('$name 账户余额不足，请到官网充值');
+    if (code == 429) return LlmException('$name 请求太频繁（HTTP 429），请稍等几秒再试', retryable: true);
+    if (code >= 500 && code < 600) {
+      return LlmException('$name 服务端繁忙或网关超时（HTTP $code），请稍后重试', retryable: true);
+    }
     final short = detail.length > 160 ? detail.substring(0, 160) : detail;
     return LlmException('$name 请求失败（HTTP $code）${short.isNotEmpty ? '：$short' : ''}');
   }
@@ -47,8 +54,40 @@ class LlmService {
 
   static String _trimSlash(String s) => s.replaceAll(RegExp(r'/+$'), '');
 
-  /// 流式对话（返回增量文本）
+  /// 给逐行流加「等下一行超时」保护：首行 25s、后续每行 25s 还没来就判定卡住
+  static Stream<String> _withIdleTimeout(Stream<String> src, {Duration first = const Duration(seconds: 25), Duration idle = const Duration(seconds: 25)}) async* {
+    final it = StreamIterator(src);
+    var firstChunk = true;
+    try {
+      while (true) {
+        final has = await it.moveNext().timeout(firstChunk ? first : idle);
+        if (!has) break;
+        firstChunk = false;
+        yield it.current;
+      }
+    } finally {
+      await it.cancel();
+    }
+  }
+
+  /// 流式对话（返回增量文本）：网络抖动/超时/5xx 且还没收到任何内容时，自动重试一次
   static Stream<String> chatStream(AppState st) async* {
+    var gotAny = false;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        await for (final piece in _chatStreamOnce(st)) {
+          gotAny = true;
+          yield piece;
+        }
+        return;
+      } on LlmException catch (e) {
+        if (gotAny || attempt == 1 || !e.retryable) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+      }
+    }
+  }
+
+  static Stream<String> _chatStreamOnce(AppState st) async* {
     final cfg = st.cfg;
     final prov = K.provider(cfg['provider'].toString());
     final name = prov['name'];
@@ -81,7 +120,7 @@ class LlmService {
           final body = await utf8.decoder.bind(resp).join();
           throw LlmException('Ollama 请求失败（HTTP ${resp.statusCode}），请确认模型「$model」已下载');
         }
-        await for (final line in resp.transform(utf8.decoder).transform(const LineSplitter())) {
+        await for (final line in _withIdleTimeout(resp.transform(utf8.decoder).transform(const LineSplitter()))) {
           if (line.trim().isEmpty) continue;
           try {
             final d = jsonDecode(line);
@@ -120,7 +159,7 @@ class LlmService {
           final body = await utf8.decoder.bind(resp).join();
           throw _httpError(prov, resp.statusCode, body);
         }
-        await for (final line in resp.transform(utf8.decoder).transform(const LineSplitter())) {
+        await for (final line in _withIdleTimeout(resp.transform(utf8.decoder).transform(const LineSplitter()))) {
           if (!line.startsWith('data: ')) continue;
           try {
             final d = jsonDecode(line.substring(6));
@@ -154,7 +193,7 @@ class LlmService {
         final body = await utf8.decoder.bind(resp).join();
         throw _httpError(prov, resp.statusCode, body);
       }
-      await for (final line in resp.transform(utf8.decoder).transform(const LineSplitter())) {
+      await for (final line in _withIdleTimeout(resp.transform(utf8.decoder).transform(const LineSplitter()))) {
         if (!line.startsWith('data:')) continue;
         final data = line.substring(5).trim();
         if (data == '[DONE]') break;
@@ -172,11 +211,13 @@ class LlmService {
     } on LlmException {
       rethrow;
     } on SocketException catch (e) {
-      throw LlmException('网络连接失败：${e.message}');
+      throw LlmException('网络连接失败（${e.message}），请检查网络后重试', retryable: true);
     } on HandshakeException catch (e) {
-      throw LlmException('网络安全连接失败：${e.message}');
+      throw LlmException('网络安全连接失败（${e.message}），请检查网络后重试', retryable: true);
+    } on HttpException catch (e) {
+      throw LlmException('连接中断（${e.message}），请重试', retryable: true);
     } on TimeoutException {
-      throw LlmException('请求超时，请检查网络后重试');
+      throw LlmException('$name 响应超时（网络不稳定或服务繁忙），请重试', retryable: true);
     } finally {
       client.close(force: true);
     }
