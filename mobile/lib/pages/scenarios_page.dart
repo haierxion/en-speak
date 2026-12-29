@@ -71,7 +71,7 @@ class ScenariosPage extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(st.scName(sc), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text((sc['en'] ?? '').toString(), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(st.scSub(sc), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 6),
             Expanded(
               child: Text(

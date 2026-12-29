@@ -18,18 +18,86 @@ class K {
   static String freeRole = '';
   static String correctionRules = '';
 
+  /// 手机版保留的内置语言：6 种学习语言 + 中文（中文只用于 我的语言/母语/翻译，不作为 AI 回答语言）
+  static const List<String> builtinKeep = ['en', 'de', 'fr', 'ja', 'es', 'ru', 'zh'];
+  static List<Map<String, dynamic>> _builtinLangs = [];
+  static List<Map<String, dynamic>> customLangs = [];
+  /// 情景名/开场白的多语言翻译：{langId: {scenarioId: {name, opener}}}
+  static Map<String, Map<String, dynamic>> scenarioI18n = {};
+  /// 全部可选音色（原 14 语言的音色表，供「自定义语言」挑音色用）
+  static List<Map<String, dynamic>> allVoices = [];
+
   static Future<void> load() async {
     final s = await rootBundle.loadString('assets/data/constants.json');
     data = jsonDecode(s) as Map<String, dynamic>;
     scenarios = List<Map<String, dynamic>>.from(data['scenarios']);
-    langs = List<Map<String, dynamic>>.from(data['langs']);
+    final all = List<Map<String, dynamic>>.from(data['langs']);
+    allVoices = [];
+    for (final l in all) {
+      for (final v in (l['voices'] as List? ?? [])) {
+        allVoices.add({...Map<String, dynamic>.from(v as Map), 'lang': (l['name'] ?? l['id']).toString()});
+      }
+    }
+    _builtinLangs = all.where((l) => builtinKeep.contains(l['id'].toString())).toList();
+    langs = List<Map<String, dynamic>>.from(_builtinLangs);
+    customLangs = [];
     styles = List<Map<String, dynamic>>.from(data['styles']);
     levels = List<Map<String, dynamic>>.from(data['levels']);
     providers = List<Map<String, dynamic>>.from(data['providers']);
     whisperSizes = List<Map<String, dynamic>>.from(data['whisper_sizes']);
     scenarioDescEn = Map<String, String>.from(data['scenarioDescEn'] ?? {});
+    final si = data['scenarioI18n'];
+    scenarioI18n = {};
+    if (si is Map) {
+      for (final e in si.entries) {
+        if (e.value is Map) scenarioI18n[e.key.toString()] = Map<String, dynamic>.from(e.value as Map);
+      }
+    }
     freeRole = data['freeRole'] ?? '';
     correctionRules = data['correctionRules'] ?? '';
+  }
+
+  static String _voiceNameOf(String voiceId) {
+    for (final v in allVoices) {
+      if (v['id'] == voiceId) return (v['name'] ?? voiceId).toString();
+    }
+    return voiceId;
+  }
+
+  /// 用配置里的自定义语言重建 langs（内置保留语言 + 自定义）
+  static void setCustomLangs(List raw) {
+    langs = List<Map<String, dynamic>>.from(_builtinLangs);
+    customLangs = [];
+    for (final e in raw) {
+      if (e is! Map) continue;
+      final m = Map<String, dynamic>.from(e);
+      final id = (m['id'] ?? '').toString().trim();
+      final voice = (m['voice'] ?? '').toString().trim();
+      if (id.isEmpty || voice.isEmpty) continue;
+      final name = (m['name'] ?? '').toString().trim().isEmpty ? id : (m['name'] ?? '').toString().trim();
+      final native = (m['native'] ?? '').toString().trim();
+      final enName = (m['en_name'] ?? '').toString().trim();
+      final whisper = (m['whisper'] ?? '').toString().trim();
+      final fix = (m['fix_tts'] ?? '').toString().trim();
+      final cjk = m['cjk'] == true || whisper == 'zh' || whisper == 'ja' || whisper == 'yue';
+      final mat = <String, dynamic>{
+        'id': id,
+        'name': name,
+        'say': name,
+        'native': native.isNotEmpty ? native : (enName.isNotEmpty ? enName : name),
+        'en_name': enName.isNotEmpty ? enName : name,
+        'whisper': whisper.isNotEmpty ? whisper : 'en',
+        'cjk': cjk,
+        'fix_tts': fix.isNotEmpty ? fix : 'Correction.',
+        'default_voice': voice,
+        'voices': [
+          {'id': voice, 'name': _voiceNameOf(voice), 'tag': '', 'tag_en': ''}
+        ],
+        'custom': true,
+      };
+      langs.add(mat);
+      customLangs.add(m);
+    }
   }
 
   static Map<String, dynamic> lang(String id) =>
@@ -45,9 +113,12 @@ class K {
   static List<Map<String, dynamic>> voicesOf(String langId) =>
       List<Map<String, dynamic>>.from(lang(langId)['voices'] as List);
 
-  /// 手机版精简语言：我的语言只留「中文 + 英语」（AI 回答固定英语，见 _sanitize）
-  static List<Map<String, dynamic>> get userLangs =>
-      langs.where((l) => l['id'] == 'en' || l['id'] == 'zh').toList();
+  /// 「我的语言 / 母语 / 翻译」可选：中文 + 6 种学习语言 + 自定义语言
+  static List<Map<String, dynamic>> get userLangs => langs;
+
+  /// 「AI 回答 / 学习语言」可选：6 种学习语言 + 自定义语言（不含中文）
+  static List<Map<String, dynamic>> get aiLangs =>
+      langs.where((l) => l['id'] != 'zh').toList();
 
   /// 某风格在某 AI 语言下的推荐音色（与桌面版 _recommended_voice 一致）
   static String recommendedVoice(String styleId, String langId) {
@@ -95,6 +166,8 @@ Map<String, dynamic> defaultCfg() => {
       'level': 'auto',
       'ui_lang': 'zh',
       'custom_scenarios': <dynamic>[],
+      'custom_langs': <dynamic>[],
+      'scenario_i18n': <String, dynamic>{},
     };
 
 /// 会话管理器（对应桌面 app.py 的 App：配置、历史、语言/风格/难度切换）
@@ -161,9 +234,18 @@ class AppState extends ChangeNotifier {
     cs['prompt'] = (cs['prompt'] ?? '').toString().trim();
     cfg['custom_style'] = cs;
     if (K.providers.every((p) => p['id'] != cfg['provider'])) cfg['provider'] = 'deepseek';
-    cfg['language'] = 'en'; // AI 回答语言固定英语
-    if (cfg['user_lang'] != 'en' && cfg['user_lang'] != 'zh') cfg['user_lang'] = 'en'; // 我的语言只留中文/英语
-    if (cfg['native_lang'] != 'zh' && cfg['native_lang'] != 'en') cfg['native_lang'] = 'zh'; // 母语只留中文/英文
+    // 自定义语言：先校验/注册，再做语言合法性检查
+    final cl = (cfg['custom_langs'] is List)
+        ? List<Map<String, dynamic>>.from((cfg['custom_langs'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)))
+        : <Map<String, dynamic>>[];
+    cfg['custom_langs'] = cl;
+    if (cfg['scenario_i18n'] is! Map) cfg['scenario_i18n'] = <String, dynamic>{};
+    K.setCustomLangs(cl);
+    final validAi = K.aiLangs.map((l) => l['id'].toString()).toSet();
+    if (!validAi.contains(cfg['language'])) cfg['language'] = 'en';
+    final validAll = K.langs.map((l) => l['id'].toString()).toSet();
+    if (!validAll.contains(cfg['user_lang'])) cfg['user_lang'] = validAll.contains(cfg['language']) ? cfg['language'] : 'zh';
+    if (!validAll.contains(cfg['native_lang'])) cfg['native_lang'] = 'zh';
     if (K.styles.every((s) => s['id'] != cfg['style']) && cfg['style'] != 'custom') cfg['style'] = 'casual';
     if (cfg['style'] == 'custom' && (cs['prompt'] as String).isEmpty) cfg['style'] = 'casual';
     if (K.levels.every((l) => l['id'] != cfg['level'])) cfg['level'] = 'auto';
@@ -252,11 +334,93 @@ class AppState extends ChangeNotifier {
     return n;
   }
 
-  String scSub(Map sc) => isEn ? '' : (isCustomScenario(sc) ? (sc['en'] ?? '').toString() : (sc['en'] ?? '').toString());
   String scDesc(Map sc) => isEn ? (sc['desc_en'] ?? sc['desc'] ?? '').toString() : (sc['desc'] ?? '').toString();
   String scRole(Map sc) => (sc['role'] ?? '').toString();
   String scIcon(Map sc) => (sc['icon'] ?? '💬').toString();
-  String scOpener(Map sc) => (sc['opener'] ?? '').toString();
+
+  /// 情景名/开场白按「AI 回答语言」取对应翻译：
+  /// - en → 原始英文；de/fr/ja/es/ru → 内置静态翻译；自定义语言 → 已缓存的 LLM 翻译；没有则回退英文
+  String _scLangText(Map sc, String field) {
+    final id = sc['id'].toString();
+    final ai = aiLang;
+    if (ai != 'en') {
+      if (isCustomScenario(sc)) {
+        // 自定义情景：用户填写的内容原样使用；只有主语言不是英语时仍用其 en/opener 字段
+      } else {
+        final built = K.scenarioI18n[ai]?[id];
+        if (built is Map) {
+          final v = (built[field] ?? '').toString().trim();
+          if (v.isNotEmpty) return v;
+        }
+        final cache = cfg['scenario_i18n'];
+        if (cache is Map) {
+          final perLang = cache[ai];
+          if (perLang is Map) {
+            final perSc = perLang[id];
+            if (perSc is Map) {
+              final v = (perSc[field] ?? '').toString().trim();
+              if (v.isNotEmpty) return v;
+            }
+          }
+        }
+      }
+    }
+    return (sc[field == 'name' ? 'en' : 'opener'] ?? '').toString();
+  }
+
+  String scSub(Map sc) => _scLangText(sc, 'name');
+  String scOpener(Map sc) => _scLangText(sc, 'opener');
+
+  /// 当前 AI 语言是否需要（用 LLM）翻译情景名/开场白（自定义语言且尚无缓存）
+  bool get aiNeedsScenarioI18n {
+    final ai = aiLang;
+    if (ai == 'en' || K.scenarioI18n.containsKey(ai)) return false;
+    final cache = cfg['scenario_i18n'];
+    return !(cache is Map && cache[ai] is Map);
+  }
+
+  Future<void> putScenarioI18n(String langId, Map<String, dynamic> data) async {
+    final c = (cfg['scenario_i18n'] is Map) ? Map<String, dynamic>.from(cfg['scenario_i18n'] as Map) : <String, dynamic>{};
+    c[langId] = data;
+    cfg['scenario_i18n'] = c;
+    await saveConfig();
+    notifyListeners();
+  }
+
+  // ---------- 自定义语言 ----------
+  Future<String> saveCustomLang(Map<String, dynamic> data, {String? editId}) async {
+    final list = List<Map<String, dynamic>>.from(cfg['custom_langs'] as List);
+    String id;
+    if (editId != null && list.any((e) => e['id'] == editId)) {
+      final i = list.indexWhere((e) => e['id'] == editId);
+      id = editId;
+      list[i] = {...list[i], ...data, 'id': id};
+    } else {
+      id = 'cu_${DateTime.now().millisecondsSinceEpoch}';
+      list.add({...data, 'id': id});
+    }
+    cfg['custom_langs'] = list;
+    _sanitize();
+    await saveConfig();
+    notifyListeners();
+    return id;
+  }
+
+  Future<void> deleteCustomLang(String id) async {
+    final list = List<Map<String, dynamic>>.from(cfg['custom_langs'] as List)..removeWhere((e) => e['id'] == id);
+    cfg['custom_langs'] = list;
+    if (cfg['user_lang'] == id) cfg['user_lang'] = 'zh';
+    if (cfg['native_lang'] == id) cfg['native_lang'] = 'zh';
+    if (cfg['language'] == id) cfg['language'] = 'en';
+    final c = cfg['scenario_i18n'];
+    if (c is Map) {
+      final cc = Map<String, dynamic>.from(c)..remove(id);
+      cfg['scenario_i18n'] = cc;
+    }
+    _sanitize();
+    await saveConfig();
+    notifyListeners();
+  }
 
   Future<void> selectScenario(String id) async {
     if (findScenario(id) == null) return;

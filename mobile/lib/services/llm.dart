@@ -354,4 +354,44 @@ class LlmService {
     if (data == null) throw LlmException('评估结果解析失败，请重试');
     return normalizeEval(data, (lv['code'] ?? '').toString(), userCount);
   }
+
+  /// 自定义语言（内置静态翻译没有的语言）：让 AI 把内置情景的「名称 + 开场白」翻译成该语言并缓存。
+  /// 失败静默（界面回退英文），下次进入再试。
+  static Future<void> ensureScenarioI18n(AppState st) async {
+    if (!st.aiNeedsScenarioI18n) return;
+    final langId = st.aiLang;
+    final lang = K.lang(langId);
+    final target = '${lang['native']} (${lang['en_name'] ?? lang['name']})';
+    final defs = <String, Map<String, String>>{};
+    for (final s in K.scenarios) {
+      defs[s['id'].toString()] = {
+        'name': (s['en'] ?? '').toString(),
+        'opener': (s['opener'] ?? '').toString(),
+      };
+    }
+    final sys = 'You translate UI strings for a speaking-practice app. Translate the English scenario names and opening lines into $target. '
+        'For each scenario id return {"name": short natural name (1-3 words) a native speaker would see in an app menu, '
+        '"opener": a natural first sentence a learner could say in that situation in $target}. '
+        'Return ONLY a valid JSON object like {"0":{"name":"...","opener":"..."}, ...} with no extra text.';
+    try {
+      var raw = await complete(st, sys, jsonEncode(defs), maxTokens: 2500);
+      var data = parseJsonLoose(raw);
+      if (data == null) {
+        raw = await complete(st, '$sys\nIMPORTANT: reply with ONLY valid JSON.', jsonEncode(defs), maxTokens: 2500);
+        data = parseJsonLoose(raw);
+      }
+      if (data == null) return;
+      if (st.aiLang != langId) return; // 等待期间用户又切换了语言，放弃本次结果
+      final out = <String, dynamic>{};
+      for (final e in data.entries) {
+        if (e.value is Map) {
+          final m = e.value as Map;
+          final n = (m['name'] ?? '').toString().trim();
+          final o = (m['opener'] ?? '').toString().trim();
+          if (n.isNotEmpty || o.isNotEmpty) out[e.key.toString()] = {'name': n, 'opener': o};
+        }
+      }
+      if (out.isNotEmpty) await st.putScenarioI18n(langId, out);
+    } catch (_) {}
+  }
 }

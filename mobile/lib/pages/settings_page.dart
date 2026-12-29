@@ -6,6 +6,7 @@ import '../core.dart';
 import '../globals.dart';
 import '../services/asr.dart';
 import '../widgets/common.dart';
+import 'custom_lang_page.dart';
 
 /// ⚙️ 设置页（对应桌面设置弹窗：对话引擎 / 纠错解释·母语 / 老师的声音 / 语音识别 / 外观 / 关于）
 class SettingsPage extends StatefulWidget {
@@ -311,6 +312,19 @@ class _SettingsPageState extends State<SettingsPage> {
               },
             ),
           ),
+          const SizedBox(height: 8),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Text('🗣️', style: TextStyle(fontSize: 20)),
+              title: Text(st.tr('自定义语言', 'Custom languages')),
+              subtitle: Text(st.tr('添加任意语言（韩语 / 葡萄牙语 / 意大利语…）并自选朗读音色', 'Add any language (Korean / Portuguese / Italian…) with your own voice')),
+              trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+              onTap: () async {
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CustomLangPage()));
+              },
+            ),
+          ),
 
           // ---------- 老师的声音 ----------
           SectionTitle(st.tr('老师的声音', 'Tutor voice')),
@@ -524,9 +538,9 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('EN Speak · ${st.tr('英语口语陪练（Android 预览版）', 'English Speaking Practice (Android preview)')}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('EN Speak · ${st.tr('多语种口语陪练（Android 预览版）', 'Multi-language Speaking Practice (Android preview)')}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text('v0.1.0 · ${st.tr('中文 / 英文 双语口语陪练（提示词 / 风格 / 难度 / 情景 / 评分与桌面版同源）', 'Chinese / English speaking practice (same logic as desktop: prompts / styles / levels / scenarios / evaluation)')}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                Text('v0.1.0 · ${st.tr('德语 / 法语 / 日语 / 英语 / 西班牙语 / 俄语 6 语种 + 自定义语言（提示词 / 风格 / 难度 / 情景 / 评分与桌面版同源）', '6 languages (DE / FR / JA / EN / ES / RU) + custom languages (same logic as desktop: prompts / styles / levels / scenarios / evaluation)')}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                 const SizedBox(height: 6),
                 SelectableText('https://github.com/haierxion/english-speaking-practice', style: TextStyle(fontSize: 12, color: cs.primary)),
               ],

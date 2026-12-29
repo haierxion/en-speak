@@ -50,6 +50,8 @@ class _ChatPageState extends State<ChatPage> {
         TtsService.ensureConnected();
       }
     });
+    // 自定义语言：后台让 AI 把情景名/开场白翻译成该语言（内置 6 种语言用静态翻译，无需请求）
+    if (gState.aiNeedsScenarioI18n) LlmService.ensureScenarioI18n(gState);
   }
 
   @override
@@ -313,8 +315,27 @@ class _ChatPageState extends State<ChatPage> {
     if (v == null || v == cur) return;
     if (_recording) await _cancelRecording();
     await gTts.stop();
-    await st.setLanguages(v, 'en');
+    await st.setLanguages(v, st.aiLang);
     if (mounted) setState(() { _trans.clear(); });
+  }
+
+  Future<void> _pickAiLang() async {
+    final cur = st.aiLang;
+    final v = await showPickSheet<String>(
+      context,
+      title: st.tr('AI 回答 / 学习语言（回复 / 朗读 / 情景名与示例）', 'AI reply / learning language'),
+      current: cur,
+      options: [for (final l in K.aiLangs) SheetOption(value: l['id'].toString(), title: st.langLabel(l['id'].toString()))],
+    );
+    if (v == null || v == cur) return;
+    if (_recording) await _cancelRecording();
+    await gTts.stop();
+    // 学习语言切到哪，识别/默认示例也跟着切；「我的语言」选的是中文则保持中文（双语练习）
+    final newUser = st.userLang == 'zh' ? 'zh' : v;
+    await st.setLanguages(newUser, v);
+    if (mounted) setState(() { _trans.clear(); });
+    if (mounted) showToast(context, '${st.tr('学习语言：', 'Learning language: ')}${st.langName(v)}');
+    if (gState.aiNeedsScenarioI18n) LlmService.ensureScenarioI18n(gState);
   }
 
   Future<void> _pickStyle() async {
@@ -378,7 +399,7 @@ class _ChatPageState extends State<ChatPage> {
                   Text(
                     isVoiceOnly
                         ? st.tr('语音自由对话 · 请到「🎧 语音」页', 'Voice Free Talk · open the 🎧 tab')
-                        : '${st.isEn ? (sc['en'] ?? '') : (sc['en'] ?? '')} · ${st.tr('情景模拟', 'role-play')}',
+                        : '${st.scSub(sc)} · ${st.tr('情景模拟', 'role-play')}',
                     style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -427,6 +448,7 @@ class _ChatPageState extends State<ChatPage> {
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         children: [
           _chip('👤', st.langName(st.userLang), _pickUserLang, tip: st.tr('我说', 'I speak')),
+          _chip('🤖', st.langName(st.aiLang), _pickAiLang, tip: st.tr('AI 回答 / 学习语言', 'AI replies / learning language')),
           _chip('🎭', stl, _pickStyle),
           _chip('📶', '${lv['icon'] ?? ''} ${st.levelLabel(lv)}', _pickLevel),
         ],
@@ -578,7 +600,7 @@ class _ChatPageState extends State<ChatPage> {
                       ),
                       const SizedBox(height: 6),
                       Text(st.scName(s), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis),
-                      Text((s['en'] ?? '').toString(), style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant), overflow: TextOverflow.ellipsis),
+                      Text(st.scSub(s), style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant), overflow: TextOverflow.ellipsis),
                     ],
                   ),
                 ),

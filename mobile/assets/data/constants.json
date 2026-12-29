@@ -980,5 +980,217 @@
   "level": "auto",
   "ui_lang": "zh",
   "whisper_size": "small"
+ },
+ "scenarioI18n": {
+  "de": {
+   "0": {
+    "name": "Freies Gespräch",
+    "opener": "Hallo! Ich möchte mit dir Deutsch sprechen üben."
+   },
+   "v": {
+    "name": "Sprach-Chat",
+    "opener": "Hallo! Ich möchte mit dir Deutsch sprechen üben."
+   },
+   "1": {
+    "name": "Kaffee bestellen",
+    "opener": "Hallo, ich hätte gern einen großen Eiskaffee, bitte."
+   },
+   "2": {
+    "name": "Im Restaurant",
+    "opener": "Guten Tag, könnte ich bitte die Speisekarte sehen?"
+   },
+   "3": {
+    "name": "Hotel-Check-in",
+    "opener": "Hallo, ich habe eine Reservierung auf den Namen Li."
+   },
+   "4": {
+    "name": "Flughafen-Check-in",
+    "opener": "Guten Tag, ich checke für meinen Flug nach London ein."
+   },
+   "5": {
+    "name": "Bewerbungsgespräch",
+    "opener": "Vielen Dank für die Einladung. Ich bewerbe mich auf die IT-Stelle."
+   },
+   "6": {
+    "name": "Nach dem Weg fragen",
+    "opener": "Entschuldigung, könnten Sie mir sagen, wie ich zum Bahnhof komme?"
+   },
+   "7": {
+    "name": "Beim Arzt",
+    "opener": "Guten Tag, ich habe seit zwei Tagen Kopfschmerzen."
+   },
+   "8": {
+    "name": "Kleidung kaufen",
+    "opener": "Hallo, ich suche eine Jacke. Haben Sie die in Größe M?"
+   }
+  },
+  "fr": {
+   "0": {
+    "name": "Discussion libre",
+    "opener": "Bonjour ! J'aimerais m'entraîner à parler français avec vous."
+   },
+   "v": {
+    "name": "Discussion vocale",
+    "opener": "Bonjour ! J'aimerais m'entraîner à parler français avec vous."
+   },
+   "1": {
+    "name": "Au café",
+    "opener": "Bonjour, je voudrais un grand café glacé, s'il vous plaît."
+   },
+   "2": {
+    "name": "Au restaurant",
+    "opener": "Bonjour, puis-je voir le menu, s'il vous plaît ?"
+   },
+   "3": {
+    "name": "À l'hôtel",
+    "opener": "Bonjour, j'ai une réservation au nom de Li."
+   },
+   "4": {
+    "name": "À l'aéroport",
+    "opener": "Bonjour, je viens enregistrer mon vol pour Londres."
+   },
+   "5": {
+    "name": "Entretien d'embauche",
+    "opener": "Merci de me recevoir. Je postule pour le poste en informatique."
+   },
+   "6": {
+    "name": "Demander son chemin",
+    "opener": "Excusez-moi, pouvez-vous me dire comment aller à la gare ?"
+   },
+   "7": {
+    "name": "Chez le médecin",
+    "opener": "Bonjour docteur, j'ai mal à la tête depuis deux jours."
+   },
+   "8": {
+    "name": "Acheter des vêtements",
+    "opener": "Bonjour, je cherche une veste. L'avez-vous en taille M ?"
+   }
+  },
+  "ja": {
+   "0": {
+    "name": "フリートーク",
+    "opener": "こんにちは！日本語で話す練習をしたいです。"
+   },
+   "v": {
+    "name": "音声フリートーク",
+    "opener": "こんにちは！日本語で話す練習をしたいです。"
+   },
+   "1": {
+    "name": "カフェで注文",
+    "opener": "こんにちは、ラージのアイスラテを一つお願いします。"
+   },
+   "2": {
+    "name": "レストランで注文",
+    "opener": "こんにちは、メニューを見せていただけますか？"
+   },
+   "3": {
+    "name": "ホテルのチェックイン",
+    "opener": "こんにちは、リーの名前で予約しています。"
+   },
+   "4": {
+    "name": "空港のチェックイン",
+    "opener": "こんにちは、ロンドン行きの便にチェックインしたいです。"
+   },
+   "5": {
+    "name": "就職面接",
+    "opener": "本日はありがとうございます。IT職に応募しています。"
+   },
+   "6": {
+    "name": "道を尋ねる",
+    "opener": "すみません、駅へはどう行けばいいですか？"
+   },
+   "7": {
+    "name": "病院で診察",
+    "opener": "先生、2日前から頭が痛いです。"
+   },
+   "8": {
+    "name": "洋服の買い物",
+    "opener": "こんにちは、ジャケットを探しています。Mサイズはありますか？"
+   }
+  },
+  "es": {
+   "0": {
+    "name": "Charla libre",
+    "opener": "¡Hola! Me gustaría practicar español contigo."
+   },
+   "v": {
+    "name": "Charla por voz",
+    "opener": "¡Hola! Me gustaría practicar español contigo."
+   },
+   "1": {
+    "name": "En la cafetería",
+    "opener": "Hola, ¿me das un café con leche grande, por favor?"
+   },
+   "2": {
+    "name": "En el restaurante",
+    "opener": "Hola, ¿podría ver el menú, por favor?"
+   },
+   "3": {
+    "name": "En el hotel",
+    "opener": "Hola, tengo una reserva a nombre de Li."
+   },
+   "4": {
+    "name": "En el aeropuerto",
+    "opener": "Hola, vengo a facturar para mi vuelo a Londres."
+   },
+   "5": {
+    "name": "Entrevista de trabajo",
+    "opener": "Gracias por recibirme. Vengo por el puesto de informática."
+   },
+   "6": {
+    "name": "Cómo llegar",
+    "opener": "Disculpe, ¿podría decirme cómo llegar a la estación de tren?"
+   },
+   "7": {
+    "name": "En el médico",
+    "opener": "Hola, doctor. Me duele la cabeza desde hace dos días."
+   },
+   "8": {
+    "name": "Comprar ropa",
+    "opener": "Hola, busco una chaqueta. ¿La tiene en talla M?"
+   }
+  },
+  "ru": {
+   "0": {
+    "name": "Свободная беседа",
+    "opener": "Привет! Я хочу попрактиковать русский язык с тобой."
+   },
+   "v": {
+    "name": "Голосовой чат",
+    "opener": "Привет! Я хочу попрактиковать русский язык с тобой."
+   },
+   "1": {
+    "name": "В кофейне",
+    "opener": "Здравствуйте, можно большой холодный латте, пожалуйста?"
+   },
+   "2": {
+    "name": "В ресторане",
+    "opener": "Здравствуйте, можно посмотреть меню?"
+   },
+   "3": {
+    "name": "Заселение в отель",
+    "opener": "Здравствуйте, у меня забронирован номер на фамилию Ли."
+   },
+   "4": {
+    "name": "Регистрация в аэропорту",
+    "opener": "Здравствуйте, я регистрируюсь на рейс в Лондон."
+   },
+   "5": {
+    "name": "Собеседование",
+    "opener": "Спасибо, что пригласили. Я пришёл на вакансию в сфере IT."
+   },
+   "6": {
+    "name": "Как пройти",
+    "opener": "Извините, подскажите, как пройти к вокзалу?"
+   },
+   "7": {
+    "name": "У врача",
+    "opener": "Здравствуйте, доктор. У меня болит голова уже два дня."
+   },
+   "8": {
+    "name": "В магазине одежды",
+    "opener": "Здравствуйте, я ищу куртку. У вас есть размер M?"
+   }
+  }
  }
 }
